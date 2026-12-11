@@ -459,7 +459,7 @@ const mob=NV?makeMobN():makeMob("AMR 1 + ROBOT"),mob2=NV?null:makeMob("AMR 2 + R
 /* thùng thành phẩm cho chế độ robot trên AMR */
 const mbin=dyn(B[1].g,150,0,-360);mbin.visible=false;{box(mbin,alu,180,4,100,0,4,0);for(const[w,d,x,z]of[[190,4,0,-52],[190,4,0,52],[4,104,-95,0],[4,104,95,0]])box(mbin,grnM,w,34,d,x,18,z);mbin.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 /* băng tải cuối line và thùng thành phẩm cho phương án 2 xe */
-const XT=2180,XO=-2250,ZB=85,BL=580,BT=4.8,belt={b:null,p:0,st:"empty"};
+const XT=2180,XO=-2250,ZB=85,BL=320,BT=4.8,belt={b:null,p:0,st:"empty"};
 const conv=dyn(line,XT,0,0);conv.visible=false;const beltTex=tex(64,256,(c,w,h)=>{c.fillStyle="#22272a";c.fillRect(0,0,w,h);c.fillStyle="#3a4246";for(let y=0;y<h;y+=32)c.fillRect(0,y,w,12)});beltTex.draw();beltTex.t.wrapS=beltTex.t.wrapT=T.RepeatWrapping;beltTex.t.repeat.set(1,2.5);
 {const h=BL/2;for(const z of[-h+15,0,h-15])for(const x of[-80,80])box(conv,alu,10,80,10,x,40,z);for(const x of[-92,92])box(conv,alu,8,18,BL+16,x,88,0);box(conv,rub,170,6,BL,0,85,0);const bs=add(conv,new T.PlaneGeometry(168,BL-2),new T.MeshStandardMaterial({map:beltTex.t,roughness:.8}),0,88.2,0);bs.rotation.x=-Math.PI/2;
   for(const z of[-h,h])cyl(conv,steel,7,174,0,83,z,"x",16);rbox(conv,dark,34,34,40,4,104,70,0);
