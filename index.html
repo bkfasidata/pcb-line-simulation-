@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mô phỏng dây chuyền PCB TLB VINA</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE work: engineering review with a client
    IDEA the showroom bench itself, running
@@ -181,10 +182,10 @@ function drawPair(c,x,y,w,h,n,p){
 const fail=m=>{$("load").style.display="grid";$("load").textContent=m};
 let R=null;
 try{if(!window.THREE||!THREE.OrbitControls)throw 0;R=new THREE.WebGLRenderer({canvas:$("gl"),antialias:true,powerPreference:"high-performance"})}catch(e){fail(window.THREE?"Trình duyệt này chưa bật WebGL nên không vẽ được mô hình 3D. Hãy mở bằng Chrome hoặc Edge mới.":"Không tải được thư viện 3D. Hãy kiểm tra mạng rồi tải lại trang.")}
-if(R)main();
+if(R)setTimeout(main,40);
 function main(){
 const T=THREE;T.ColorManagement.legacyMode=false;
-R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.88;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.88;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
 const small=innerWidth<860;
 const scene=new T.Scene();scene.background=new T.Color("#b7c3be");scene.fog=new T.Fog("#b7c3be",9000,19000);
 const cam=new T.PerspectiveCamera(38,1,20,40000);const ctl=new T.OrbitControls(cam,$("gl"));ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=1.5;ctl.minDistance=250;ctl.maxDistance=11000;
@@ -192,7 +193,7 @@ const cam=new T.PerspectiveCamera(38,1,20,40000);const ctl=new T.OrbitControls(c
 {const e=new T.Scene();e.background=new T.Color("#5d6864");const b=(w,h,d,x,y,z,k)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color("#fff").multiplyScalar(k)}));m.position.set(x,y,z);e.add(m)};
 for(let i=-2;i<3;i++)b(1,.1,9,i*3,5,0,3);b(20,.1,20,0,-4,0,.16);b(.1,4,8,-9,1,0,.8);b(.1,4,8,9,1,0,.8);const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(e,.04).texture}
 scene.add(new T.HemisphereLight("#ffffff","#6d7a73",.3));
-const sun=new T.DirectionalLight("#fff6ea",1.3);sun.position.set(-1900,5200,2900);sun.target.position.set(0,700,0);sun.castShadow=true;sun.shadow.mapSize.set(small?2048:4096,small?2048:4096);Object.assign(sun.shadow.camera,{left:-3300,right:3300,top:2400,bottom:-2400,near:1500,far:9000});sun.shadow.bias=-.0004;sun.shadow.normalBias=4;scene.add(sun,sun.target);
+const sun=new T.DirectionalLight("#fff6ea",1.3);sun.position.set(-1900,5200,2900);sun.target.position.set(0,700,0);sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);Object.assign(sun.shadow.camera,{left:-3300,right:3300,top:2400,bottom:-2400,near:1500,far:9000});sun.shadow.bias=-.0004;sun.shadow.normalBias=4;scene.add(sun,sun.target);
 /* vật liệu */
 const M=(color,rough=.6,metal=0,x={})=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...x});
 const body=M("#d8d5ca",.5),panel=M("#eef0ed",.45),alu=M("#b9bfc1",.34,.85),steel=M("#8d9598",.3,.9),dark=M("#22282a",.55),blk=M("#15181a",.45,.2),yel=M("#f0b81c",.5),copper=M("#c67c45",.32,.75),deckM=M("#dfe5e2",.55),rub=M("#1b1e20",.85),redM=M("#d0231a",.4),grnM=M("#1f6f5a",.5),blue=M("#1d56a8",.5),card=M("#a9753f",.85),wht=M("#f1f3f2",.38);
@@ -208,10 +209,12 @@ const rbox=(p,m,w,h,d,r,x,y,z)=>add(p,gk(`r${w},${h},${d},${r}`,()=>new T.Rounde
 const cyl=(p,m,r,h,x,y,z,ax="y",s=20)=>{const o=add(p,gk(`c${r},${h},${s}`,()=>new T.CylinderGeometry(r,r,h,s)),m,x,y,z);if(ax==="x")o.rotation.z=Math.PI/2;if(ax==="z")o.rotation.x=Math.PI/2;return o};
 const dyn=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);g.userData.dyn=1;p.add(g);return g};
 const keep=m=>{m.userData.keep=1;return m};
+const VC={p:null,m:null};
+function vcKey(m){if(!m.isMeshStandardMaterial||m.map||m.transparent||m.userData.ns||m.userData.nc||m.isMeshBasicMaterial)return m;const k=m.metalness>.4?"m":"p";if(!VC[k]){VC[k]=new T.MeshStandardMaterial({vertexColors:true,roughness:k==="m"?.34:.5,metalness:k==="m"?.8:0})}return VC[k]}
 function bake(node){
   const by=new Map(),rm=[],inv=new T.Matrix4().copy(node.matrixWorld).invert(),mx=new T.Matrix4();
   (function w(o){for(const c of [...o.children]){if(c.userData.dyn){bake(c);continue}
-    if(c.isMesh&&!c.userData.keep){const g=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();for(const a in g.attributes)if(!["position","normal","uv"].includes(a))g.deleteAttribute(a);g.applyMatrix4(mx.multiplyMatrices(inv,c.matrixWorld));g.clearGroups();(by.get(c.material)||by.set(c.material,[]).get(c.material)).push(g);rm.push(c)}
+    if(c.isMesh&&!c.userData.keep){const g=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();for(const a in g.attributes)if(!["position","normal","uv"].includes(a))g.deleteAttribute(a);g.applyMatrix4(mx.multiplyMatrices(inv,c.matrixWorld));g.clearGroups();if(!g.attributes.uv)g.setAttribute("uv",new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));const km=vcKey(c.material);if(km!==c.material){const n=g.attributes.position.count,a=new Float32Array(n*3),col=c.material.color;for(let i=0;i<n;i++){a[i*3]=col.r;a[i*3+1]=col.g;a[i*3+2]=col.b}g.setAttribute("color",new T.BufferAttribute(a,3))}(by.get(km)||by.set(km,[]).get(km)).push(g);rm.push(c)}
     w(c)}})(node);
   rm.forEach(c=>c.parent.remove(c));
   by.forEach((a,m)=>{const o=keep(new T.Mesh(T.BufferGeometryUtils.mergeBufferGeometries(a),m));o.castShadow=!m.userData.ns&&!m.isMeshBasicMaterial&&!m.userData.nc;o.receiveShadow=!m.isMeshBasicMaterial&&!m.userData.ns;if(m.userData.ns)o.renderOrder=3;node.add(o)});
@@ -418,6 +421,12 @@ function makeMob(){const g=dyn(bench);rbox(g,wht,360,46,210,16,0,37,0);rbox(g,M(
 const mob=makeMob();
 /* thùng thành phẩm cho chế độ robot trên AMR */
 const mbin=dyn(B[1].g,150,0,-360);mbin.visible=false;{box(mbin,alu,180,4,100,0,4,0);for(const[w,d,x,z]of[[190,4,0,-52],[190,4,0,52],[4,104,-95,0],[4,104,95,0]])box(mbin,grnM,w,34,d,x,18,z);mbin.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
+/* vẽ 17 robot theo lô: mỗi chi tiết một lệnh vẽ */
+const ROBS=[...Array(N)].map((_,i)=>B[i+1].rob).concat(mob.rob),INST=[];
+{const parts=o=>{const a=[];o.g.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial)a.push(m)});return a};const P0=ROBS.map(parts);
+  P0[0].forEach((m,k)=>{const im=new T.InstancedMesh(m.geometry,m.material,ROBS.length);im.castShadow=m.castShadow;im.receiveShadow=m.receiveShadow;im.frustumCulled=false;im.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(im);INST.push({im,src:P0.map(a=>a[k])});P0.forEach(a=>a[k].visible=false)})}
+const Z0=new T.Matrix4().makeScale(0,0,0),shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+function syncRobots(){scene.updateMatrixWorld();const vis=ROBS.map(o=>shown(o.g));for(const{im,src}of INST){src.forEach((m,i)=>im.setMatrixAt(i,vis[i]?m.matrixWorld:Z0));im.instanceMatrix.needsUpdate=true}}
 const amrs=[];for(let i=0;i<8;i++){const g=makeAMR(i);g.updateMatrixWorld(true);bake(g);g.visible=false;amrs.push(g)}
 /* ---------- bộ điều phối ---------- */
 const VMAX=150,ACC=220;
@@ -528,16 +537,19 @@ function frameCam(dt){const k=1-Math.exp(-dt*3.6);
   else if(goal){cam.position.lerp(goal[0],k);ctl.target.lerp(goal[1],k);if(cam.position.distanceTo(goal[0])<2)goal=null}
   ctl.update();roof.visible=cam.position.y<3600}
 ctl.addEventListener("start",()=>{ctl._drag=1});$("cams").addEventListener("click",()=>{ctl._drag=0});
-let W=0,H=0;const fit=()=>{const r=$("stage").getBoundingClientRect();W=r.width;H=r.height;if(!W||!H)return;R.setPixelRatio(Math.min(devicePixelRatio||1,small?1.5:2));R.setSize(W,H,false);const old=cam.aspect;cam.aspect=W/H;cam.updateProjectionMatrix();if(Math.abs(old-cam.aspect)>.02&&["all","top","eye"].includes(camMode)){view(camMode);cam.position.copy(goal[0]);ctl.target.copy(goal[1])}};
+let W=0,H=0;const fit=()=>{const r=$("stage").getBoundingClientRect();W=r.width;H=r.height;if(!W||!H)return;R.setPixelRatio(Math.min(devicePixelRatio||1,small?1.25:1.5)*QS[Q].px);R.setSize(W,H,false);const old=cam.aspect;cam.aspect=W/H;cam.updateProjectionMatrix();if(Math.abs(old-cam.aspect)>.02&&["all","top","eye"].includes(camMode)){view(camMode);cam.position.copy(goal[0]);ctl.target.copy(goal[1])}};
 const ro=new ResizeObserver(fit);ro.observe($("stage"));
-let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.06,(now-last)/1000);last=now;if(run)sim(dt*speed);visuals(now);vacuum();uiT+=dt;if(uiT>.08){uiT=0;ui()}frameCam(dt);R.render(scene,cam)}
+let last=performance.now(),fc=0,Q=0,acc=0,nf=0,lowT=0;
+const QS=[{px:1,sh:2},{px:.8,sh:4},{px:.65,sh:0}];
+function setQ(q){Q=q;R.shadowMap.enabled=QS[q].sh>0;scene.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined&&!o.material.isMeshBasicMaterial)o.material.needsUpdate=true});R.shadowMap.needsUpdate=true;fit()}
+function perf(dt){if(document.hidden)return;acc+=dt;nf++;if(acc<2)return;const fps=nf/acc;acc=0;nf=0;if(fps<24&&Q<2){if(++lowT>=1){lowT=0;setQ(Q+1)}}else lowT=0}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.06,(now-last)/1000);last=now;if(run)sim(dt*speed);visuals(now);vacuum();uiT+=dt;if(uiT>.08){uiT=0;ui()}frameCam(dt);fc++;if(QS[Q].sh&&fc%QS[Q].sh===0)R.shadowMap.needsUpdate=true;syncRobots();R.render(scene,cam);perf(dt)}
 spd(1);sheet();fit();location.hash==="#robot-amr"?mode(1,true):mode(4);view("all");cam.position.copy(goal[0]);ctl.target.copy(goal[1]);
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)setRun(false);
 const redraw=()=>{deckTex.draw();hmi.draw();for(let n=1;n<=N;n++)B[n].key=null;led.k=null;pair(0)};
 if(document.fonts&&document.fonts.load)Promise.all(["700 40px 'Be Vietnam Pro'","500 40px 'Be Vietnam Pro'","600 40px 'Noto Sans KR'"].map(f=>document.fonts.load(f,"Mạ 원자재"))).then(redraw,()=>{});
-vacuum();visuals(0);ui();R.render(scene,cam);$("load").style.display="none";
-window.__sim={stat,sim,B,get agents(){return agents},get done(){return done},get finish(){return finish},mode,select,view,setRun,R,get est(){return[cyc,EST]},snap(){if(goal){cam.position.copy(goal[0]);ctl.target.copy(goal[1])}frameCam(1);vacuum();visuals(0);ui();R.render(scene,cam)},caseG,cam,ctl};
+vacuum();visuals(0);ui();syncRobots();R.render(scene,cam);$("load").style.display="none";
+window.__sim={scene,mob,amrs,stat,sim,B,get agents(){return agents},get done(){return done},get finish(){return finish},mode,select,view,setRun,R,get est(){return[cyc,EST]},snap(){if(goal){cam.position.copy(goal[0]);ctl.target.copy(goal[1])}frameCam(1);vacuum();visuals(0);ui();syncRobots();R.render(scene,cam)},caseG,cam,ctl};
 requestAnimationFrame(loop);
 }
 }
