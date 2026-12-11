@@ -456,10 +456,10 @@ const mob=NV?makeMobN():makeMob("AMR 1 + ROBOT"),mob2=NV?null:makeMob("AMR 2 + R
 /* thùng thành phẩm cho chế độ robot trên AMR */
 const mbin=dyn(B[1].g,150,0,-360);mbin.visible=false;{box(mbin,alu,180,4,100,0,4,0);for(const[w,d,x,z]of[[190,4,0,-52],[190,4,0,52],[4,104,-95,0],[4,104,95,0]])box(mbin,grnM,w,34,d,x,18,z);mbin.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 /* băng tải cuối line và thùng thành phẩm cho phương án 2 xe */
-const XT=2130,XO=-2250,ZB=110,BL=320,BT=4.8,belt={b:null,p:0,st:"empty"};
+const XT=2200,XO=-2250,ZB=85,BL=320,BT=4.8,belt={b:null,p:0,st:"empty"};
 const conv=dyn(line,XT,0,0);conv.visible=false;const beltTex=tex(64,256,(c,w,h)=>{c.fillStyle="#22272a";c.fillRect(0,0,w,h);c.fillStyle="#3a4246";for(let y=0;y<h;y+=32)c.fillRect(0,y,w,12)});beltTex.draw();beltTex.t.wrapS=beltTex.t.wrapT=T.RepeatWrapping;beltTex.t.repeat.set(1,2.5);
-{const h=BL/2;beltTex.t.repeat.set(1,5);for(const x of[-h+12,0,h-12])for(const z of[-44,44])box(conv,alu,10,80,10,x,40,z);for(const z of[-56,56])box(conv,alu,BL+16,18,8,0,88,z);box(conv,rub,BL,6,100,0,85,0);const bs=add(conv,new T.PlaneGeometry(98,BL-2),new T.MeshStandardMaterial({map:beltTex.t,roughness:.8}),0,88.2,0);bs.rotation.set(-Math.PI/2,0,Math.PI/2);
-  for(const x of[-h,h])cyl(conv,steel,7,104,x,83,0,"z",16);rbox(conv,dark,40,34,34,4,h-30,70,62);for(const x of[-h+40,h-40])for(const z of[-61,61])box(conv,yel,28,10,4,x,98,z);
+{const h=BL/2;beltTex.t.repeat.set(1,5);for(const z of[-h+12,0,h-12])for(const x of[-44,44])box(conv,alu,10,80,10,x,40,z);for(const x of[-56,56])box(conv,alu,8,18,BL+16,x,88,0);box(conv,rub,100,6,BL,0,85,0);const bs=add(conv,new T.PlaneGeometry(98,BL-2),new T.MeshStandardMaterial({map:beltTex.t,roughness:.8}),0,88.2,0);bs.rotation.x=-Math.PI/2;
+  for(const z of[-h,h])cyl(conv,steel,7,104,0,83,z,"x",16);rbox(conv,dark,34,34,40,4,62,70,0);for(const z of[-h+40,h-40])for(const x of[-61,61])box(conv,yel,4,10,28,x,98,z);
   conv.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 const obin=dyn(line,XO,0,0);obin.visible=false;{box(obin,alu,180,4,100,0,4,0);for(const[w,d,x,z]of[[190,4,0,-52],[190,4,0,52],[4,104,-95,0],[4,104,95,0]])box(obin,grnM,w,34,d,x,18,z);obin.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 /* vẽ 17 robot theo lô: mỗi chi tiết một lệnh vẽ */
@@ -525,35 +525,37 @@ function visitN(a,n){const S=B[n],q=[],R=a.R||{rob:mob.rob,grip:0},c={p:{...HN}}
   q.push({d:.1,start:()=>setPhase(a,S,"out")});pick(q,R,c,TP,()=>{S.board=null;return b});place(q,R,c,SL,()=>{put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s});
   mv(q,R,c,{...HN});if(n===1)q.push({d:.6,f:p=>{S.tray.position.z=ZO+(S.m.z-ZO)*ease(p)}});q.push({d:.4});return q}
 const VIS=(a,n)=>(NV?visitN:MOB?visitM:visit)(a,n);
-let MOB2=false;const CTA=XT-ZB-MOBX,CTB=XT+ZB-MOBX,CT=CTA,CO=XO-MOBX,SLP={t:0,r:SLX-MOBX,y:30};
-const relAt=(cx,zA)=>(x,y,z)=>({t:Math.atan2(-(z-zA),x-(cx+MOBX)),r:Math.hypot(x-(cx+MOBX),z-zA),y:y-MOBY});
+let MOB2=false;const P1={x:XT-160,z:-160,y:Math.PI/2},P2={x:XT+160,z:160,y:-Math.PI/2},XL2=2310,CTA=P1.x,CTB=XL2,CT=CTA,CO=XO-MOBX,SLP={t:0,r:SLX-MOBX,y:30};
+const relAt=(cx,zA,yw=0)=>(x,y,z)=>{const bx=cx+MOBX*Math.cos(yw),bz=zA-MOBX*Math.sin(yw);let t=Math.atan2(-(z-bz),x-bx)-yw;t=Math.atan2(Math.sin(t),Math.cos(t));return{t,r:Math.hypot(x-bx,z-bz),y:y-MOBY}};
+function mvY(a,x,z,yw){let x0,z0,y0,L,T0;return{d:()=>{x0=a.g.position.x;z0=a.g.position.z;y0=a.g.rotation.y;L=Math.hypot(x-x0,z-z0);T0=Math.max(L>1?tTime(L):0,Math.abs(yw-y0)/(Math.PI/2)*2.4);return T0},start:()=>{a.ph="move"},f:p=>{const e=ease(p);a.g.position.set(x0+(x-x0)*e,0,z0+(z-z0)*e);a.g.rotation.y=y0+(yw-y0)*e}}}
 function lin(a,x,z,leg){let x0,z0,L,T0;return{d:()=>{x0=a.g.position.x;z0=a.g.position.z;L=Math.hypot(x-x0,z-z0);T0=L>1?tTime(L):0;if(T0&&leg)stat.minT=Math.min(stat.minT,T0);return T0},start:()=>{a.ph="move"},f:p=>{const d=L>1?tDist(p*T0,L)/L:1;a.g.position.set(x0+(x-x0)*d,0,z0+(z-z0)*d)}}}
 const leave=a=>{const S=B[a.n];if(S&&S.owner===a){S.owner=null;S.phase="idle"}};
 function plan2(a){const s=a.st,zA=a.lane;
   if(s.k==="visit"){const q=visitM(a,s.n);a.st=a.lane<0?(s.n<8?{k:"go",n:s.n+1}:{k:"goT"}):(s.n<16?{k:"go",n:s.n+1}:{k:"goO"});return q}
   if(s.k==="go"){leave(a);const S=B[s.n];S.owner=a;a.to=s.n;a.st={k:"visit",n:s.n};return[lin(a,stopX(S),zA,s.n!==1&&s.n!==9),{d:0,end:()=>{a.n=s.n}}]}
-  if(s.k==="goT"){leave(a);a.st={k:a.lane<0?"drop":"pickB"};return[lin(a,a.lane<0?CTA:CTB,zA)]}
+  if(s.k==="goT"){leave(a);a.st={k:a.lane<0?"drop":"pickB"};const P=a.lane<0?P1:P2;return[lin(a,a.lane<0?P1.x:XL2,zA),mvY(a,P.x,P.z,P.y)]}
+  if(s.k==="unpark"){a.st={k:"go",n:a.lane<0?1:9};return[mvY(a,a.lane<0?P1.x:XL2,zA,0)]}
   if(s.k==="goO"){leave(a);a.st={k:"out"};return[lin(a,CO,zA)]}
-  const R=a.R,c={p:{...HM}},q=[{d:0,start:()=>{a.ph="dock"}}],rl=relAt(a.g.position.x,zA);
+  const R=a.R,c={p:{...HM}},q=[{d:0,start:()=>{a.ph="dock"}}],rl=relAt(a.g.position.x,a.g.position.z,a.g.rotation.y);
   if(s.k==="drop"){if(belt.st!=="empty"){a.ph="wait";return[{d:.25}]}const b=a.board;belt.st="loading";
-    pick(q,R,c,SLP,()=>b);place(q,R,c,rl(XT-ZB,AH+4,0),()=>{belt.b=b;line.add(b);b.position.set(XT-ZB,AH+2,0);b.rotation.set(0,0,0);belt.p=0;belt.st="moving";const nb=makeBoard();a.board=nb;a.carry=0});mv(q,R,c,{...HM});a.st={k:"go",n:1};return q}
+    pick(q,R,c,SLP,()=>b);place(q,R,c,rl(XT,AH+4,-ZB),()=>{belt.b=b;line.add(b);b.position.set(XT,AH+2,-ZB);b.rotation.set(0,Math.PI/2,0);belt.p=0;belt.st="moving";const nb=makeBoard();a.board=nb;a.carry=0});mv(q,R,c,{...HM});a.st={k:"unpark"};return q}
   if(s.k==="pickB"){if(belt.st!=="ready"){a.ph="wait";return[{d:.25}]}let b;
-    pick(q,R,c,rl(XT+ZB,AH+4,0),()=>{b=belt.b;belt.b=null;belt.st="empty";a.board=b;return b});place(q,R,c,SLP,()=>{put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s});mv(q,R,c,{...HM});a.st={k:"go",n:9};return q}
+    pick(q,R,c,rl(XT,AH+4,ZB),()=>{b=belt.b;belt.b=null;belt.st="empty";a.board=b;return b});place(q,R,c,SLP,()=>{put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s});mv(q,R,c,{...HM});a.st={k:"unpark"};return q}
   if(s.k==="out"){const b=a.board;pick(q,R,c,SLP,()=>b);place(q,R,c,rl(XO,50,0),()=>{if(bins.length>=5)bins.splice(0).forEach(o=>o.removeFromParent());bins.push(b);put(b,obin,24+(bins.length-1)*8);b.rotation.y=0;a.board=null;a.carry=0;done++;finish.push(clock)});mv(q,R,c,{...HM});a.st={k:"goT"};return q}
   return[{d:.25}]}
-function beltStep(dt){if(belt.st!=="moving")return;belt.p=Math.min(1,belt.p+dt/BT);beltTex.t.offset.y-=dt*.45;if(belt.b)belt.b.position.x=XT-ZB+2*ZB*ease(belt.p);if(belt.p>=1)belt.st="ready"}
+function beltStep(dt){if(belt.st!=="moving")return;belt.p=Math.min(1,belt.p+dt/BT);beltTex.t.offset.y-=dt*.45;if(belt.b)belt.b.position.z=-ZB+2*ZB*ease(belt.p);if(belt.p>=1)belt.st="ready"}
 function mk2(){belt.b&&belt.b.removeFromParent();belt.b=null;belt.st="empty";belt.p=0;
   const A={g:mob.g,rob:mob.rob,R:{rob:mob.rob,grip:0},n:1,to:1,lane:-DZ,board:makeBoard(),q:[],t:0,ph:"dock",carry:0,st:{k:"visit",n:1}},Bg={g:mob2.g,rob:mob2.rob,R:{rob:mob2.rob,grip:0},n:9,to:9,lane:DZ,board:null,q:[],t:0,ph:"wait",carry:0,st:{k:"pickB"}};
-  A.plan=Bg.plan=plan2;scene.add(A.board);mob.g.position.set(stopX(B[1]),0,-DZ);mob2.g.position.set(CTB,0,DZ);mob.g.visible=mob2.g.visible=true;B[1].owner=A;mob2.rob.pose(HM.t,HM.r,HM.y);return[A,Bg]}
+  A.plan=Bg.plan=plan2;scene.add(A.board);mob.g.position.set(stopX(B[1]),0,-DZ);mob.g.rotation.y=0;mob2.g.position.set(P2.x,0,P2.z);mob2.g.rotation.y=P2.y;mob.g.visible=mob2.g.visible=true;B[1].owner=A;mob2.rob.pose(HM.t,HM.r,HM.y);return[A,Bg]}
 function est2(){const F={board:{s:0},g:{},carry:0,R:{rob:mob.rob,grip:0}},dur=q=>q.reduce((s,x)=>s+(typeof x.d==="function"?x.d():x.d),0),tr=(a,b)=>tTime(Math.abs(a-b)),X=n=>stopX(B[n]);let a=0,b=0;
   for(let n=1;n<=8;n++){a+=dur(visitM(F,n));if(n<8)a+=tr(X(n),X(n+1))}for(let n=9;n<=16;n++){b+=dur(visitM(F,n));if(n<16)b+=tr(X(n),X(n+1))}
-  const xf=7;const cA=a+tr(X(8),CTA)+xf+tr(CTA,X(1)),cB=b+xf+tr(CTB,X(9))+tr(X(16),CO)+xf+tr(CO,CTB);cyc=a+tr(X(8),CTA)+xf+BT+xf+tr(CTB,X(9))+b+tr(X(16),CO)+xf;EST=3600/Math.max(cA,cB)}
+  const xf=7+5;const cA=a+tr(X(8),CTA)+xf+tr(CTA,X(1)),cB=b+xf+tr(CTB,X(9))+tr(X(16),CO)+xf+tr(CO,CTB);cyc=a+tr(X(8),CTA)+xf+BT+xf+tr(CTB,X(9))+b+tr(X(16),CO)+xf;EST=3600/Math.max(cA,cB)}
 function travel(a,m){const pa=path(a.n,m),S=B[a.n],T0=tTime(pa.len);a.to=m;S.owner=null;S.phase="idle";B[m].owner=a;stat.minT=Math.min(stat.minT,T0);const from=a.n;
   return[{d:T0,start:()=>{a.ph="move"},f:p=>{const q=pa.at(tDist(p*T0,pa.len));a.g.position.set(q[0],0,q[1])},end:()=>{a.n=m}}]}
 function step(a,dt){a.t+=dt;while(a.q.length){const s=a.q[0];if(!s.on){s.on=1;s.D=typeof s.d==="function"?s.d():s.d;s.start&&s.start()}const p=s.D?Math.min(1,a.t/s.D):1;s.f&&s.f(p);if(p<1)return;a.t-=s.D;s.end&&s.end();a.q.shift()}
   if(a.plan){a.q=a.plan(a);return}if(a.arr){a.arr=0;a.q=VIS(a,a.n);return}
   const m=nxt(a.n);if(!B[m].owner){a.q=travel(a,m);a.arr=1}else{a.ph="wait";a.t=0}}
-function reset(){agents.forEach(a=>{a.board&&a.board.removeFromParent();a.g.visible=false});if(!NV){conv.visible=obin.visible=MOB2;belt.b&&belt.b.removeFromParent();belt.b=null;mob2.rob.pose(HM.t,HM.r,HM.y)}bins.forEach(b=>b.removeFromParent());bins=[];clock=0;done=0;finish=[];
+function reset(){agents.forEach(a=>{a.board&&a.board.removeFromParent();a.g.visible=false});if(!NV){mob.g.rotation.y=mob2.g.rotation.y=0;conv.visible=obin.visible=MOB2;belt.b&&belt.b.removeFromParent();belt.b=null;mob2.rob.pose(HM.t,HM.r,HM.y)}bins.forEach(b=>b.removeFromParent());bins=[];clock=0;done=0;finish=[];
   for(let n=1;n<=N;n++){const S=B[n];S.owner=null;S.board=null;S.phase="idle";S.prog=0;S.grip=0;S.fx(0);if(S.m.sh)S.m.sh(0);S.tray.position.set(MX,90,S.home);S.rob.pose(HOME.t,HOME.r,HOME.y);S.rob.g.visible=!MOB}mbin.visible=MOB&&!MOB2;reach.visible=reach.visible&&!MOB;NV?mob.rob.pose(HN.t,HN.r,HN.y):mob.rob.pose(HM.t,HM.r,HM.y);
   if(MOB2){agents=mk2();est2();return}const start=nAMR===1?[1]:Array.from({length:nAMR},(_,i)=>1+Math.floor((i*16/nAMR+1)%16)).reverse();
   agents=start.map((n,i)=>{const g=MOB?mob.g:amrs[i],S=B[n],b=makeBoard(),a={g,n,board:b,q:[],t:0,ph:"dock",carry:0,arr:0,to:n,t0:null};if(MOB){a.rob=mob.rob;a.R={rob:mob.rob,grip:0}}g.visible=true;g.position.set(stopX(S),0,S.front?DZ:-DZ);S.owner=a;if(n>1){b.set(n-1);a.carry=n-1;put(b,g.slot,0)}else scene.add(b);a.q=VIS(a,n);return a});est()}
