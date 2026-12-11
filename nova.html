@@ -459,10 +459,10 @@ const mob=NV?makeMobN():makeMob("AMR 1 + ROBOT"),mob2=NV?null:makeMob("AMR 2 + R
 /* thùng thành phẩm cho chế độ robot trên AMR */
 const mbin=dyn(B[1].g,150,0,-360);mbin.visible=false;{box(mbin,alu,180,4,100,0,4,0);for(const[w,d,x,z]of[[190,4,0,-52],[190,4,0,52],[4,104,-95,0],[4,104,95,0]])box(mbin,grnM,w,34,d,x,18,z);mbin.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 /* băng tải cuối line và thùng thành phẩm cho phương án 2 xe */
-const XT=2200,XO=-2250,ZB=85,BL=320,BT=4.8,belt={b:null,p:0,st:"empty"};
+const XT=2180,XO=-2250,ZB=85,BL=580,BT=4.8,belt={b:null,p:0,st:"empty"};
 const conv=dyn(line,XT,0,0);conv.visible=false;const beltTex=tex(64,256,(c,w,h)=>{c.fillStyle="#22272a";c.fillRect(0,0,w,h);c.fillStyle="#3a4246";for(let y=0;y<h;y+=32)c.fillRect(0,y,w,12)});beltTex.draw();beltTex.t.wrapS=beltTex.t.wrapT=T.RepeatWrapping;beltTex.t.repeat.set(1,2.5);
-{const h=BL/2;beltTex.t.repeat.set(1,5);for(const z of[-h+12,0,h-12])for(const x of[-44,44])box(conv,alu,10,80,10,x,40,z);for(const x of[-56,56])box(conv,alu,8,18,BL+16,x,88,0);box(conv,rub,100,6,BL,0,85,0);const bs=add(conv,new T.PlaneGeometry(98,BL-2),new T.MeshStandardMaterial({map:beltTex.t,roughness:.8}),0,88.2,0);bs.rotation.x=-Math.PI/2;
-  for(const z of[-h,h])cyl(conv,steel,7,104,0,83,z,"x",16);rbox(conv,dark,34,34,40,4,62,70,0);for(const z of[-h+40,h-40])for(const x of[-61,61])box(conv,yel,4,10,28,x,98,z);
+{const h=BL/2;for(const z of[-h+15,0,h-15])for(const x of[-80,80])box(conv,alu,10,80,10,x,40,z);for(const x of[-92,92])box(conv,alu,8,18,BL+16,x,88,0);box(conv,rub,170,6,BL,0,85,0);const bs=add(conv,new T.PlaneGeometry(168,BL-2),new T.MeshStandardMaterial({map:beltTex.t,roughness:.8}),0,88.2,0);bs.rotation.x=-Math.PI/2;
+  for(const z of[-h,h])cyl(conv,steel,7,174,0,83,z,"x",16);rbox(conv,dark,34,34,40,4,104,70,0);
   conv.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 const obin=dyn(line,XO,0,0);obin.visible=false;{box(obin,alu,180,4,100,0,4,0);for(const[w,d,x,z]of[[190,4,0,-52],[190,4,0,52],[4,104,-95,0],[4,104,95,0]])box(obin,grnM,w,34,d,x,18,z);obin.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 /* vẽ 17 robot theo lô: mỗi chi tiết một lệnh vẽ */
@@ -528,7 +528,7 @@ function visitN(a,n){const S=B[n],q=[],R=a.R||{rob:mob.rob,grip:0},c={p:{...HN}}
   q.push({d:.1,start:()=>setPhase(a,S,"out")});pick(q,R,c,TP,()=>{S.board=null;return b});place(q,R,c,SL,()=>{put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s});
   mv(q,R,c,{...HN});if(n===1)q.push({d:.6,f:p=>{S.tray.position.z=ZO+(S.m.z-ZO)*ease(p)}});q.push({d:.4});return q}
 const VIS=(a,n)=>(NV?visitN:MOB?visitM:visit)(a,n);
-let MOB2=false;const P1={x:XT-160,z:-160,y:Math.PI/2},P2={x:XT+160,z:160,y:-Math.PI/2},XL2=2310,CTA=P1.x,CTB=XL2,CT=CTA,CO=XO-MOBX,SLP={t:0,r:SLX-MOBX,y:30};
+let MOB2=false;const P1={x:XT-195,z:-160,y:Math.PI/2},P2={x:XT+195,z:160,y:-Math.PI/2},XL2=2310,CTA=P1.x,CTB=XL2,CT=CTA,CO=XO-MOBX,SLP={t:0,r:SLX-MOBX,y:30};
 const relAt=(cx,zA,yw=0)=>(x,y,z)=>{const bx=cx+MOBX*Math.cos(yw),bz=zA-MOBX*Math.sin(yw);let t=Math.atan2(-(z-bz),x-bx)-yw;t=Math.atan2(Math.sin(t),Math.cos(t));return{t,r:Math.hypot(x-bx,z-bz),y:y-MOBY}};
 function mvY(a,x,z,yw){let x0,z0,y0,L,T0;return{d:()=>{x0=a.g.position.x;z0=a.g.position.z;y0=a.g.rotation.y;L=Math.hypot(x-x0,z-z0);T0=Math.max(L>1?tTime(L):0,Math.abs(yw-y0)/(Math.PI/2)*2.4);return T0},start:()=>{a.ph="move"},f:p=>{const e=ease(p);a.g.position.set(x0+(x-x0)*e,0,z0+(z-z0)*e);a.g.rotation.y=y0+(yw-y0)*e}}}
 function lin(a,x,z,leg){let x0,z0,L,T0;return{d:()=>{x0=a.g.position.x;z0=a.g.position.z;L=Math.hypot(x-x0,z-z0);T0=L>1?tTime(L):0;if(T0&&leg)stat.minT=Math.min(stat.minT,T0);return T0},start:()=>{a.ph="move"},f:p=>{const d=L>1?tDist(p*T0,L)/L:1;a.g.position.set(x0+(x-x0)*d,0,z0+(z-z0)*d)}}}
