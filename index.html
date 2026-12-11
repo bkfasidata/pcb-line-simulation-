@@ -24,6 +24,8 @@ header{grid-column:1/3;background:var(--dark);color:#fff;display:flex;flex-wrap:
 h1{font-size:19px;line-height:1.2;margin:0;font-weight:700;margin-right:auto}
 .seg{display:flex;align-items:center;gap:2px;background:#ffffff1c;border-radius:8px;padding:3px}
 .seg button,.seg span{border:0;background:none;color:#fff;height:36px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;line-height:36px;white-space:nowrap}
+.seg button:disabled{opacity:.35;cursor:default}
+.cams button:disabled{opacity:.45;cursor:default}
 .seg button:hover{background:#ffffff22}
 .seg button[aria-pressed=true]{background:#fff;color:var(--dark)}
 #play{min-width:104px;background:var(--cu);color:#fff}
@@ -85,7 +87,7 @@ h1{width:100%}header{padding:9px 12px;gap:7px}.seg button,.seg span{padding:0 9p
 <div id="app">
 <header>
   <h1>Mô phỏng dây chuyền PCB TLB VINA</h1>
-  <div class="seg" role="group" aria-label="Chế độ"><button id="m1">Showroom: 1 AMR</button><button id="m4">Nhà máy</button><button id="minus" aria-label="Bớt một xe AMR">−</button><span id="nam">4 AMR</span><button id="plus" aria-label="Thêm một xe AMR">+</button></div>
+  <div class="seg" role="group" aria-label="Chế độ"><button id="m1">Showroom: 1 AMR</button><button id="m4">Nhà máy</button><button id="mm">Robot trên AMR</button><button id="minus" aria-label="Bớt một xe AMR">−</button><span id="nam">4 AMR</span><button id="plus" aria-label="Thêm một xe AMR">+</button></div>
   <div class="seg" role="group" aria-label="Tốc độ" id="spd"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="4">4×</button><button data-s="10">10×</button></div>
   <div class="seg"><button id="play">Tạm dừng</button><button id="reset">Chạy lại</button></div>
 </header>
@@ -103,7 +105,7 @@ h1{width:100%}header{padding:9px 12px;gap:7px}.seg button,.seg span{padding:0 9p
   <h3>Thiết bị chuyển động</h3><p id="t1"></p><p class="ko" id="t1k"></p>
   <h3>Mẫu AMR tiếp nhận</h3><p id="t2"></p><p class="ko" id="t2k"></p>
   <h3>Câu trên LCD</h3><p id="t3"></p><p class="ko" id="t3k"></p>
-  <h3>Robot Magician tại trạm</h3><p id="vac"></p><div class="ax" id="ax"></div>
+  <h3 id="rh">Robot Magician tại trạm</h3><p id="vac"></p><div class="ax" id="ax"></div>
   <label class="rng" for="pt"><span>Thời gian gia công</span><output id="pto"></output><input type="range" id="pt" min="2" max="30" step="1"></label>
   <p class="note">Thời gian gia công là giả định trình diễn, hồ sơ chưa quy định. Chiều cao bệ 750 mm cũng là giả định.</p>
 </aside>
@@ -405,16 +407,29 @@ function makeAMR(i){const g=dyn(bench);rbox(g,wht,262,44,184,16,0,36,0);rbox(g,M
 /* ---------- gộp hình tĩnh ---------- */
 scene.updateMatrixWorld(true);bake(env);bake(roof);roof.traverse(o=>{if(o.isMesh)o.castShadow=false});bake(line);caseG.userData.dyn=1;dim.userData.dyn=1;reach.traverse(o=>o.userData.keep=1);line.userData.dyn=1;line.traverse(o=>{if(o.isMesh)o.userData.keep=1});
 bake(bench);bench.add(ring);
+const MOBX=-75,MOBY=74,SLX=90;
+function makeMob(){const g=dyn(bench);rbox(g,wht,360,46,210,16,0,37,0);rbox(g,M("#c9cfcd",.5),346,14,196,6,0,67,0);box(g,dark,348,12,198,0,16,0);for(const x of[-125,125])for(const z of[-86,86])cyl(g,rub,17,20,x,17,z,"z",20);
+  for(const x of[-180,180]){box(g,blk,4,16,70,x,40,0);for(const z of[-74,74])box(g,L.cy,4,10,30,x,40,z)}
+  for(const z of[-34,34])rbox(g,alu,160,26,12,3,SLX,87,z);for(const x of[SLX-70,SLX+70])box(g,grnM,6,14,90,x,107,0);
+  rbox(g,dark,70,30,52,5,MOBX,89,-72);box(g,L.g1,10,4,4,MOBX+20,105,-46);
+  const t=tex(256,64,(c,w,h)=>{c.fillStyle="#1f6f5a";c.fillRect(0,0,w,h);c.fillStyle="#fff";c.font=`700 30px ${F}`;c.textAlign="center";c.fillText("AMR + ROBOT",128,43)});t.draw();const tm=new T.MeshBasicMaterial({map:t.t});for(const s of[1,-1]){const q=keep(add(g,new T.PlaneGeometry(120,30),tm,40,40,s*105.6));if(s<0)q.rotation.y=Math.PI}
+  g.led=[-1,1].map(s=>keep(box(g,L.cy,300,5,3,0,58,s*105)));g.slot=new T.Group();g.slot.position.set(SLX,102,0);g.add(g.slot);
+  g.updateMatrixWorld(true);bake(g);const rb=makeRobot(g,MOBX,0);rb.g.position.y=MOBY;rb.g.rotation.y=Math.PI/2;g.visible=false;return{g,rob:rb}}
+const mob=makeMob();
+/* thùng thành phẩm cho chế độ robot trên AMR */
+const mbin=dyn(B[1].g,150,0,-360);mbin.visible=false;{box(mbin,alu,180,4,100,0,4,0);for(const[w,d,x,z]of[[190,4,0,-52],[190,4,0,52],[4,104,-95,0],[4,104,95,0]])box(mbin,grnM,w,34,d,x,18,z);mbin.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 const amrs=[];for(let i=0;i<8;i++){const g=makeAMR(i);g.updateMatrixWorld(true);bake(g);g.visible=false;amrs.push(g)}
 /* ---------- bộ điều phối ---------- */
 const VMAX=150,ACC=220;
-function path(a,b){const s=B[a],e=B[b],zs=s.front?1:-1,ze=e.front?1:-1;let p=[[s.X,zs*185],[s.X,zs*115]];if(zs!==ze){const k=Math.sign(s.X);p=[[s.X,zs*185],[s.X+k*138,zs*185],[s.X+k*138,ze*185],[e.X,ze*185]]}else p.push([e.X,ze*115],[e.X,ze*185]);
+let MOB=false;
+const trayX=S=>S.X+(S.front?-MX:MX),stopX=S=>MOB?trayX(S)-MOBX:S.X;
+function path(a,b){const s=B[a],e=B[b],zs=s.front?1:-1,ze=e.front?1:-1,sx=stopX(s),ex=stopX(e);let p=[[sx,zs*185],[sx,zs*115]];if(zs!==ze){const k=Math.sign(sx);p=[[sx,zs*185],[sx+k*138,zs*185],[sx+k*138,ze*185],[ex,ze*185]]}else p.push([ex,ze*115],[ex,ze*185]);
   const out=[p[0]];for(let i=1;i<p.length-1;i++){const A=p[i-1],M0=p[i],C=p[i+1],d1=Math.hypot(M0[0]-A[0],M0[1]-A[1]),d2=Math.hypot(C[0]-M0[0],C[1]-M0[1]),r=32,u=[M0[0]+(A[0]-M0[0])/d1*r,M0[1]+(A[1]-M0[1])/d1*r],v=[M0[0]+(C[0]-M0[0])/d2*r,M0[1]+(C[1]-M0[1])/d2*r];for(let t=0;t<=1.001;t+=.125)out.push([(1-t)**2*u[0]+2*t*(1-t)*M0[0]+t*t*v[0],(1-t)**2*u[1]+2*t*(1-t)*M0[1]+t*t*v[1]])}out.push(p[p.length-1]);
   const L=[0];for(let i=1;i<out.length;i++)L.push(L[i-1]+Math.hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));return{o:out,L,len:L[L.length-1],at(d){let i=1;while(i<L.length-1&&L[i]<d)i++;const t=(d-L[i-1])/(L[i]-L[i-1]||1);return[out[i-1][0]+(out[i][0]-out[i-1][0])*t,out[i-1][1]+(out[i][1]-out[i-1][1])*t]}}}
 const tTime=l=>l/VMAX+VMAX/ACC,tDist=(t,l)=>{const ta=VMAX/ACC,T0=tTime(l);if(t<ta)return ACC*t*t/2;if(t>T0-ta){const r=Math.max(0,T0-t);return l-ACC*r*r/2}return VMAX*(t-ta/2)};
 const cylTo=(x,z,y)=>({t:Math.atan2(x-RX,z-RZ),r:Math.hypot(x-RX,z-RZ),y});
 const A0=cylTo(0,-185,AH+4),B0=cylTo(MX,ZO,AH+4),C0=cylTo(345,-275,40);
-const up=(p,y=165)=>({...p,y});
+const up=(p,y=165)=>{let h=y;while(h>p.y+40&&ik(p.r,h).j2*deg<-3)h-=5;return{...p,y:h}};
 let run=true,speed=1,nAMR=4,clock=0,done=0,finish=[],agents=[],binCount=0,bins=[];
 const setPhase=(a,S,ph)=>{a.ph=ph;if(S)S.phase=ph};
 function mv(q,S,c,to){const fr=c.p,d=Math.max(.28,Math.abs(to.t-fr.t)/2.6,Math.hypot(to.r-fr.r,to.y-fr.y)/230);c.p=to;q.push({d,f:p=>{const e=ease(p);S.rob.pose(fr.t+(to.t-fr.t)*e,fr.r+(to.r-fr.r)*e,fr.y+(to.y-fr.y)*e)}})}
@@ -431,18 +446,33 @@ function visit(a,n){const S=B[n],q=[],c={p:{...HOME}},b=a.board,amr=a.g;
     if(S.m.sh)q.push({d:.4,start:()=>setPhase(a,S,"out"),f:p=>S.m.sh(1-ease(p))});q.push(trayOut)}
   q.push({d:.1,start:()=>setPhase(a,S,"out")});pick(q,S,c,B0,()=>{S.board=null;return b});place(q,S,c,A0,()=>{put(b,amr.slot,0);b.rotation.y=0;a.carry=b.s});
   mv(q,S,c,{...HOME});if(n===1)q.push({d:.6,f:p=>{S.tray.position.z=ZO+(S.m.z-ZO)*ease(p)}});q.push({d:.4});return q}
+const HM={t:HOME.t,r:205,y:140};
+function visitM(a,n){const S=B[n],q=[],R=a.R||{rob:mob.rob,grip:0},c={p:{...HM}},b=a.board,zA=S.front?185:-185,cx=stopX(S);
+  const rel=(x,y,z)=>{const dx=x-(cx+MOBX),dz=z-zA,lx=-dz,lz=dx;return{t:Math.atan2(lx,lz),r:Math.hypot(lx,lz),y:y-MOBY}};
+  const TP=rel(trayX(S),AH+4,S.front?-ZO:ZO),SL={t:0,r:SLX-MOBX,y:30},BIN=rel(S.X+150,50,-360);
+  q.push({d:.6,start:()=>setPhase(a,S,"dock")});
+  const trayIn={d:1,start:()=>{S.phase=a.ph="in"},f:p=>{S.tray.position.z=ZO+(S.m.z-ZO)*ease(p)}},trayOut={d:1,start:()=>setPhase(a,S,"out"),f:p=>{S.tray.position.z=S.m.z+(ZO-S.m.z)*ease(p)}};
+  if(n===1){if(a.carry){q.push({d:0,start:()=>setPhase(a,S,"in")});pick(q,R,c,SL,()=>b);place(q,R,c,BIN,()=>{const x=makeBoard();bins.push(x);x.set(16);line.add(x);x.position.set(S.X+150,24+(bins.length-1)%5*8,-360);if(bins.length%5===1&&bins.length>1){bins.splice(0,5).forEach(o=>o.removeFromParent());x.position.y=24}b.set(0);scene.add(b);done++;finish.push(clock);if(a.t0!=null)a.lead=clock-a.t0});mv(q,R,c,{...HM})}
+    q.push({d:()=>proc[1],start:()=>setPhase(a,S,"run"),f:p=>{S.prog=p;S.fx(p);if(p>.5&&!b.s){b.set(1);put(b,S.tray,2);S.board=b}},end:()=>{S.prog=0;S.fx(0);a.t0=clock}});q.push(trayOut)}
+  else{q.push({d:0,start:()=>setPhase(a,S,"in")});pick(q,R,c,SL,()=>b);place(q,R,c,TP,()=>{put(b,S.tray,2);b.rotation.y=S.by;S.board=b});q.push(trayIn);
+    if(S.m.sh)q.push({d:.4,f:p=>S.m.sh(ease(p))});
+    q.push({d:()=>proc[n],start:()=>setPhase(a,S,"run"),f:p=>{S.prog=p;S.fx(p);if(p>=S.m.sw&&b.s!==n)b.set(n)},end:()=>{S.prog=0;S.fx(0);S.tray.position.x=MX}});
+    if(S.m.sh)q.push({d:.4,start:()=>setPhase(a,S,"out"),f:p=>S.m.sh(1-ease(p))});q.push(trayOut)}
+  q.push({d:.1,start:()=>setPhase(a,S,"out")});pick(q,R,c,TP,()=>{S.board=null;return b});place(q,R,c,SL,()=>{put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s});
+  mv(q,R,c,{...HM});if(n===1)q.push({d:.6,f:p=>{S.tray.position.z=ZO+(S.m.z-ZO)*ease(p)}});q.push({d:.4});return q}
+const VIS=(a,n)=>(MOB?visitM:visit)(a,n);
 function travel(a,m){const pa=path(a.n,m),S=B[a.n],T0=tTime(pa.len);a.to=m;S.owner=null;S.phase="idle";B[m].owner=a;stat.minT=Math.min(stat.minT,T0);const from=a.n;
   return[{d:T0,start:()=>{a.ph="move"},f:p=>{const q=pa.at(tDist(p*T0,pa.len));a.g.position.set(q[0],0,q[1])},end:()=>{a.n=m}}]}
 function step(a,dt){a.t+=dt;while(a.q.length){const s=a.q[0];if(!s.on){s.on=1;s.D=typeof s.d==="function"?s.d():s.d;s.start&&s.start()}const p=s.D?Math.min(1,a.t/s.D):1;s.f&&s.f(p);if(p<1)return;a.t-=s.D;s.end&&s.end();a.q.shift()}
-  if(a.arr){a.arr=0;a.q=visit(a,a.n);return}
+  if(a.arr){a.arr=0;a.q=VIS(a,a.n);return}
   const m=nxt(a.n);if(!B[m].owner){a.q=travel(a,m);a.arr=1}else{a.ph="wait";a.t=0}}
 function reset(){agents.forEach(a=>{a.board.removeFromParent();a.g.visible=false});bins.forEach(b=>b.removeFromParent());bins=[];clock=0;done=0;finish=[];
-  for(let n=1;n<=N;n++){const S=B[n];S.owner=null;S.board=null;S.phase="idle";S.prog=0;S.grip=0;S.fx(0);if(S.m.sh)S.m.sh(0);S.tray.position.set(MX,90,S.home);S.rob.pose(HOME.t,HOME.r,HOME.y)}
+  for(let n=1;n<=N;n++){const S=B[n];S.owner=null;S.board=null;S.phase="idle";S.prog=0;S.grip=0;S.fx(0);if(S.m.sh)S.m.sh(0);S.tray.position.set(MX,90,S.home);S.rob.pose(HOME.t,HOME.r,HOME.y);S.rob.g.visible=!MOB}mbin.visible=MOB;reach.visible=reach.visible&&!MOB;mob.rob.pose(HM.t,HM.r,HM.y);
   const start=nAMR===1?[1]:Array.from({length:nAMR},(_,i)=>1+Math.floor((i*16/nAMR+1)%16)).reverse();
-  agents=start.map((n,i)=>{const g=amrs[i],S=B[n],b=makeBoard(),a={g,n,board:b,q:[],t:0,ph:"dock",carry:0,arr:0,to:n,t0:null};g.visible=true;g.position.set(S.X,0,S.front?185:-185);S.owner=a;if(n>1){b.set(n-1);a.carry=n-1;put(b,g.slot,0)}else scene.add(b);a.q=visit(a,n);return a});est()}
+  agents=start.map((n,i)=>{const g=MOB?mob.g:amrs[i],S=B[n],b=makeBoard(),a={g,n,board:b,q:[],t:0,ph:"dock",carry:0,arr:0,to:n,t0:null};if(MOB){a.rob=mob.rob;a.R={rob:mob.rob,grip:0}}g.visible=true;g.position.set(stopX(S),0,S.front?185:-185);S.owner=a;if(n>1){b.set(n-1);a.carry=n-1;put(b,g.slot,0)}else scene.add(b);a.q=VIS(a,n);return a});est()}
 /* ước tính sản lượng bằng cách cộng các bước thật */
 let cyc=0,EST=0;
-function est(){let lap=0,mx=0;const A={board:{s:0},g:{},carry:0};for(let n=1;n<=N;n++){A.carry=n===1?16:n-1;const v=visit(A,n).reduce((s,q)=>s+(typeof q.d==="function"?q.d():q.d),0),t=tTime(path(n,nxt(n)).len);lap+=v+t;mx=Math.max(mx,v+tTime(path(prv(n),n).len))}cyc=lap;EST=Math.min(nAMR/lap,1/mx)*3600}
+function est(){let lap=0,mx=0;const A={board:{s:0},g:{},carry:0,R:{rob:mob.rob,grip:0}};for(let n=1;n<=N;n++){A.carry=n===1?16:n-1;const v=VIS(A,n).reduce((s,q)=>s+(typeof q.d==="function"?q.d():q.d),0),t=tTime(path(n,nxt(n)).len);lap+=v+t;mx=Math.max(mx,v+tTime(path(prv(n),n).len))}cyc=lap;EST=Math.min(nAMR/lap,1/mx)*3600}
 /* ---------- giao diện ---------- */
 let sel=2,camMode="all",goal=null;
 const PH={idle:["Rảnh",""],dock:["AMR căn chỉnh","run"],in:["Robot hút, nạp vào","run"],run:["Đang gia công","run"],out:["Robot hút, đưa ra","run"]};
@@ -456,7 +486,7 @@ function view(k,n){camMode=k;const asp=cam.aspect,f=Math.max(1,1.48/asp);cam.fov
   if(k==="all")goal=[V3(-1750*f,1150+2150*f,-100+5900*f),V3(0,1180,-200)];
   if(k==="eye")goal=[V3(0,1620,3500),V3(0,1250,-300)];
   if(k==="top")goal=[V3(0,750+5250*f,1),V3(0,750,0)];
-  if(k==="st"){const S=B[n],l=(x,y,z)=>S.g.localToWorld(V3(x,y,z));const g=Math.max(1,1.25/asp);goal=[l(50-330*g,130+310*g,-480+700*g),l(45,125,-500)]}
+  if(k==="st"){const S=B[n],l=(x,y,z)=>S.g.localToWorld(V3(x,y,z));const g=Math.max(1,1.25/asp)*(MOB?1.5:1);goal=[l(50-330*g,130+310*g,-480+700*g),l(45,125,-500)]}
   if(k==="amr")goal=null;
   document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===k))}
 function select(n,go){sel=n;sheet();if(go){view("st",n);const c=chips[n-1],s=$("strip");s.scrollTo({left:c.offsetLeft-s.clientWidth/2+50,behavior:"smooth"})}}
@@ -464,7 +494,10 @@ $("strip").onclick=e=>{const b=e.target.closest("button");if(b)select(+b.dataset
 $("prev").onclick=()=>select(prv(sel),1);$("next").onclick=()=>select(nxt(sel),1);
 $("cams").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.c)return view(b.dataset.c);const o={case:caseG,dim,reach}[b.dataset.t];o.visible=!o.visible;b.setAttribute("aria-pressed",o.visible)};
 document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==="case"));
-const mode=k=>{nAMR=Math.max(1,Math.min(8,k));$("nam").textContent=nAMR+" AMR";$("m1").setAttribute("aria-pressed",nAMR===1);$("m4").setAttribute("aria-pressed",nAMR>1);reset()};
+const mode=(k,m=false)=>{MOB=m;nAMR=m?1:Math.max(1,Math.min(8,k));$("nam").textContent=nAMR+" AMR";$("m1").setAttribute("aria-pressed",!m&&nAMR===1);$("m4").setAttribute("aria-pressed",!m&&nAMR>1);$("mm").setAttribute("aria-pressed",m);$("minus").disabled=$("plus").disabled=m;
+  $("rh").textContent=m?"Robot Magician trên AMR":"Robot Magician tại trạm";document.querySelector("[data-t=reach]").disabled=m;document.querySelector("[data-t=reach]").setAttribute("aria-pressed",reach.visible&&!m);
+  try{history.replaceState(null,"",m?"#robot-amr":location.pathname+location.search)}catch(e){}reset()};
+$("mm").onclick=()=>mode(1,true);
 $("m1").onclick=()=>mode(1);$("m4").onclick=()=>mode(4);$("minus").onclick=()=>mode(nAMR-1);$("plus").onclick=()=>mode(nAMR+1);$("reset").onclick=reset;
 const setRun=v=>{run=v;$("play").textContent=v?"Tạm dừng":"Chạy"};$("play").onclick=()=>setRun(!run);
 const spd=s=>{speed=s;[...$("spd").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===s))};$("spd").onclick=e=>{const b=e.target.closest("button");if(b)spd(+b.dataset.s)};
@@ -479,12 +512,13 @@ function visuals(now){const bl=Math.floor(now/350)%2;
   for(let n=1;n<=N;n++){const S=B[n],ph=S.phase,k=[ph==="run"||ph==="in"||ph==="out",ph==="idle",false];if(ph==="dock")k[1]=bl;S.lamp.forEach((m,i)=>{const q="gyr"[i];m.material=L[q+(k[i]?1:0)]});const key=ph+(ph==="run"?Math.floor(S.prog*24):"");if(S.key!==key){S.key=key;S.lcd.draw(n,ph,S.prog)}}
   for(const a of agents){const m=a.ph==="move"?L.cy:a.ph==="wait"?L.y1:a.ph==="dock"&&bl?L.off:L.g1;a.g.led.forEach(o=>o.material=m)}
   const a=agents[0],tr=a.ph==="move",n=tr?a.to:a.n,k=n+"|"+tr+"|"+a.carry;if(led.k!==k){led.k=k;led.draw({n,travel:tr,b:a.carry})}}
-function vacuum(){for(let n=1;n<=N;n++)B[n].rob.n.vac.material=B[n].grip?L.g1:L.off}
+function vacuum(){for(let n=1;n<=N;n++)B[n].rob.n.vac.material=B[n].grip?L.g1:L.off;mob.rob.n.vac.material=MOB&&agents[0]&&agents[0].R.grip?L.g1:L.off}
 let uiT=0;
 function ui(){const S=B[sel],w=S.owner;const inc=w&&w.ph==="move"?1:0,held=w&&w.ph==="wait";const t=inc?["AMR đang chạy tới","wait"]:held?["Xong, chờ trạm sau trống","wait"]:PH[S.phase];$("sb").textContent=t[0];$("sb").className="badge "+t[1];
   const i=inc?0:{dock:1,in:2,run:3,out:4}[S.phase];[...$("ph").children].forEach((e,j)=>e.className=j===i?"on":"");
-  $("vac").textContent=S.grip?"Giác hút: đang hút bản mạch":"Giác hút: đã nhả";
-  S.rob.q.forEach((v,j)=>{axI[j].style.left=(v-LIM[j][0])/(LIM[j][1]-LIM[j][0])*100+"%";axE[j].textContent=v.toFixed(0)+"°"});axI[4].style.left=S.rob.r/320*100+"%";axE[4].textContent=S.rob.r.toFixed(0)+" mm";
+  const rb=MOB?mob.rob:S.rob,gp=MOB?agents[0].R.grip:S.grip;
+  $("vac").textContent=gp?"Giác hút: đang hút bản mạch":"Giác hút: đã nhả";
+  rb.q.forEach((v,j)=>{axI[j].style.left=(v-LIM[j][0])/(LIM[j][1]-LIM[j][0])*100+"%";axE[j].textContent=v.toFixed(0)+"°"});axI[4].style.left=rb.r/320*100+"%";axE[4].textContent=rb.r.toFixed(0)+" mm";
   if(S.prog!==ui.p){ui.p=S.prog;if(sel===14||sel===10)pair(S.prog)}
   chips.forEach((c,j)=>{const s=B[j+1];c.className=s.owner&&s.owner.ph!=="move"?"busy":"";c.style.setProperty("--p",s.prog)});
   $("k1").textContent=done;$("k2").textContent="≈ "+EST.toFixed(0)+" tấm/giờ";$("k3").textContent=mmss(cyc);$("k4").textContent=stat.minT<1e8?stat.minT.toFixed(1).replace(".",",")+" giây":"–";$("k5").textContent=mmss(clock)}
@@ -498,7 +532,7 @@ let W=0,H=0;const fit=()=>{const r=$("stage").getBoundingClientRect();W=r.width;
 const ro=new ResizeObserver(fit);ro.observe($("stage"));
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.06,(now-last)/1000);last=now;if(run)sim(dt*speed);visuals(now);vacuum();uiT+=dt;if(uiT>.08){uiT=0;ui()}frameCam(dt);R.render(scene,cam)}
-spd(1);sheet();fit();mode(4);view("all");cam.position.copy(goal[0]);ctl.target.copy(goal[1]);
+spd(1);sheet();fit();location.hash==="#robot-amr"?mode(1,true):mode(4);view("all");cam.position.copy(goal[0]);ctl.target.copy(goal[1]);
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)setRun(false);
 const redraw=()=>{deckTex.draw();hmi.draw();for(let n=1;n<=N;n++)B[n].key=null;led.k=null;pair(0)};
 if(document.fonts&&document.fonts.load)Promise.all(["700 40px 'Be Vietnam Pro'","500 40px 'Be Vietnam Pro'","600 40px 'Noto Sans KR'"].map(f=>document.fonts.load(f,"Mạ 원자재"))).then(redraw,()=>{});
