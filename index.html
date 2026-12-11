@@ -90,7 +90,7 @@ h1{width:100%}header{padding:9px 12px;gap:7px}.seg button,.seg span{padding:0 9p
 <header>
   <h1>Mô phỏng dây chuyền PCB TLB VINA</h1>
   <a class="alt" id="alt" href="https://bkfasidata.github.io/pcb-line-simulation-/nova.html">Phương án Nova 2</a>
-  <div class="seg" role="group" aria-label="Chế độ"><button id="m1">Showroom: 1 AMR</button><button id="m4">Nhà máy</button><button id="mm">Robot trên AMR</button><button id="m2">2 robot trên AMR</button><button id="minus" aria-label="Bớt một xe AMR">−</button><span id="nam">4 AMR</span><button id="plus" aria-label="Thêm một xe AMR">+</button></div>
+  <div class="seg" role="group" aria-label="Chế độ"><button id="m1">Showroom: 1 AMR</button><button id="m4">Nhà máy</button><button id="mm">Robot trên AMR</button><button id="m2">2 robot trên AMR</button><button id="mp">8 robot + 2 AMR</button><button id="minus" aria-label="Bớt một xe AMR">−</button><span id="nam">4 AMR</span><button id="plus" aria-label="Thêm một xe AMR">+</button></div>
   <div class="seg" role="group" aria-label="Tốc độ" id="spd"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="4">4×</button><button data-s="10">10×</button></div>
   <div class="seg"><button id="play">Tạm dừng</button><button id="reset">Chạy lại</button></div>
 </header>
@@ -224,7 +224,7 @@ function bake(node){
 const tex=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;const x=c.getContext("2d");const o={c,x,t,draw:(...a)=>{f(x,w,h,...a);t.needsUpdate=true}};return o};
 /* ---------- nhà xưởng ---------- */
 const env=new T.Group();scene.add(env);
-const NV=!!window.NOVA,DY=NV?900:750,PIT=380,ROWZ=250,DZ=NV?280:185,LZ=NV?180:115;if(NV)env.position.z=-650;
+let MP=false;const LIML=[[-135,135],[-5,80],[-10,85],[-135,135]],statL={j:LIML.map(()=>[999,-999]),rmax:0};const NV=!!window.NOVA,DY=NV?900:750,PIT=380,ROWZ=250,DZ=NV?280:185,LZ=NV?180:115;if(NV)env.position.z=-650;
 {const f=tex(1024,1024,(c,w,h)=>{c.fillStyle="#84958e";c.fillRect(0,0,w,h);let s=7;for(let i=0;i<5000;i++){s=s*16807%2147483647;const a=s%w;s=s*16807%2147483647;c.fillStyle=s%2?"#ffffff12":"#0000000c";c.fillRect(a,s%h,3,3)}});f.draw();f.t.wrapS=f.t.wrapT=T.RepeatWrapping;f.t.repeat.set(9,7);
 const flo=keep(add(env,new T.PlaneGeometry(22000,15000),new T.MeshStandardMaterial({map:f.t,roughness:.32,metalness:.05}),0,0,4500));flo.rotation.x=-Math.PI/2;flo.receiveShadow=true;
 const wall=M("#b9c6c0",.9);wall.userData.nc=1;box(env,wall,22000,4200,80,0,2100,-1120);const sk=M("#2b6252",.7);sk.userData.nc=1;box(env,sk,22000,320,10,0,160,-1076);
@@ -333,7 +333,7 @@ const stat={j:[[999,-999],[999,-999],[999,-999],[999,-999]],rmax:0,vmax:0,minT:1
 const HOME={t:.45,r:205,y:200};
 function makeRobot(parent,x,z){const g=proto.clone(true);g.position.set(x,0,z);g.userData.dyn=1;parent.add(g);const n={};g.traverse(o=>{if(o.name)n[o.name]=o;if(o.isMesh)o.userData.keep=1});
   const tip=new T.Group();tip.position.y=-WD;n.j.add(tip);const o={g,n,tip,gv:0,p:{...HOME},q:[0,0,0,0]};
-  o.pose=(t,r,y)=>{const k=ik(r,y);n.t.rotation.y=t;n.a.rotation.x=k.j2;n.f.rotation.x=k.j3-k.j2;n.w.rotation.x=-k.j3;n.j.rotation.y=-t;o.p={t,r,y};o.q=[t*deg,k.j2*deg,k.j3*deg,-t*deg];o.r=r;if(!k.ok)stat.bad++;o.q.forEach((v,i)=>{stat.j[i][0]=Math.min(stat.j[i][0],v);stat.j[i][1]=Math.max(stat.j[i][1],v)});stat.rmax=Math.max(stat.rmax,r)};
+  o.pose=(t,r,y)=>{const k=ik(r,y);n.t.rotation.y=t;n.a.rotation.x=k.j2;n.f.rotation.x=k.j3-k.j2;n.w.rotation.x=-k.j3;n.j.rotation.y=-t;o.p={t,r,y};o.q=[t*deg,k.j2*deg,k.j3*deg,-t*deg];o.r=r;if(MP&&o.g.visible)o.q.forEach((v,i)=>{statL.j[i][0]=Math.min(statL.j[i][0],v);statL.j[i][1]=Math.max(statL.j[i][1],v)}),statL.rmax=Math.max(statL.rmax,MP&&o.g.visible?r:0);if(!k.ok)stat.bad++;o.q.forEach((v,i)=>{stat.j[i][0]=Math.min(stat.j[i][0],v);stat.j[i][1]=Math.max(stat.j[i][1],v)});stat.rmax=Math.max(stat.rmax,r)};
   o.pose(HOME.t,HOME.r,HOME.y);return o}
 /* ---------- 16 trạm ---------- */
 const MX=-70,ZI=-640,RX=205,RZ=-400,ZO=-400;
@@ -479,7 +479,7 @@ function path(a,b){const s=B[a],e=B[b],zs=s.front?1:-1,ze=e.front?1:-1,sx=stopX(
 const tTime=l=>l/VMAX+VMAX/ACC,tDist=(t,l)=>{const ta=VMAX/ACC,T0=tTime(l);if(t<ta)return ACC*t*t/2;if(t>T0-ta){const r=Math.max(0,T0-t);return l-ACC*r*r/2}return VMAX*(t-ta/2)};
 const cylTo=(x,z,y)=>({t:Math.atan2(x-RX,z-RZ),r:Math.hypot(x-RX,z-RZ),y});
 const A0=cylTo(0,-185,AH+4),B0=cylTo(MX,ZO,AH+4),C0=cylTo(345,-275,40);
-const up=(p,y=165)=>{if(NV)return{...p,y:p.y+130};let h=y;while(h>p.y+40&&ik(p.r,h).j2*deg<-3)h-=5;return{...p,y:h}};
+const up=(p,y=165)=>{if(NV)return{...p,y:p.y+130};let h=y;while(h>p.y+40&&(ik(p.r,h).j2*deg<-3||MP&&ik(p.r,h).j3*deg<-8.5))h-=5;return{...p,y:h}};
 let run=true,speed=1,nAMR=4,clock=0,done=0,finish=[],agents=[],binCount=0,bins=[];
 const setPhase=(a,S,ph)=>{a.ph=ph;if(S)S.phase=ph};
 function mv(q,S,c,to){const fr=c.p,d=NV?Math.max(.35,Math.abs(to.t-fr.t)/1.7,Math.hypot(to.r-fr.r,to.y-fr.y)/420):Math.max(.28,Math.abs(to.t-fr.t)/2.6,Math.hypot(to.r-fr.r,to.y-fr.y)/230);c.p=to;q.push({d,f:p=>{const e=ease(p);S.rob.pose(fr.t+(to.t-fr.t)*e,fr.r+(to.r-fr.r)*e,fr.y+(to.y-fr.y)*e)}})}
@@ -543,7 +543,42 @@ function plan2(a){const s=a.st,zA=a.lane;
     pick(q,R,c,rl(XT,AH+4,ZB),()=>{b=belt.b;belt.b=null;belt.st="empty";a.board=b;return b});place(q,R,c,SLP,()=>{put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s});mv(q,R,c,{...HM});a.st={k:"unpark"};return q}
   if(s.k==="out"){const b=a.board;pick(q,R,c,SLP,()=>b);place(q,R,c,rl(XO,50,0),()=>{if(bins.length>=5)bins.splice(0).forEach(o=>o.removeFromParent());bins.push(b);put(b,obin,24+(bins.length-1)*8);b.rotation.y=0;a.board=null;a.carry=0;done++;finish.push(clock)});mv(q,R,c,{...HM});a.st={k:"goT"};return q}
   return[{d:.25}]}
-function beltStep(dt){if(belt.st!=="moving")return;belt.p=Math.min(1,belt.p+dt/BT);beltTex.t.offset.y-=dt*.45;if(belt.b)belt.b.position.z=-ZB+2*ZB*ease(belt.p);if(belt.p>=1)belt.st="ready"}
+/* ---------- phương án 8 robot Magician Lite + 2 AMR ---------- */
+const PRX=230,PRZ=-390,XB=1950,ZBP=215;
+const convP=dyn(line,XB,0,0);convP.visible=false;{const h=290;for(const z of[-h+15,0,h-15])for(const x of[-80,80])box(convP,alu,10,80,10,x,40,z);for(const x of[-92,92])box(convP,alu,8,18,2*h+16,x,88,0);box(convP,rub,170,6,2*h,0,85,0);const bs=add(convP,new T.PlaneGeometry(168,2*h-2),new T.MeshStandardMaterial({map:beltTex.t,roughness:.8}),0,88.2,0);bs.rotation.x=-Math.PI/2;for(const z of[-h,h])cyl(convP,steel,7,174,0,83,z,"x",16);rbox(convP,dark,34,34,40,4,104,70,0);convP.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
+const outP=dyn(line,-2440,0,DZ);outP.visible=false;{box(outP,alu,110,4,180,0,4,0);for(const[w,d,x,z]of[[110,4,0,-90],[110,4,0,90],[4,180,-55,0]])box(outP,grnM,w,44,d,x,24,z);box(outP,alu,60,8,150,85,70,0);outP.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
+const PS=k=>B[2*k-1],PM=k=>{const S=PS(k);return S.front?S.X-PRX:S.X+PRX};
+const dockP=k=>PM(k)+(k===4?-40:k===5?-170:0);
+const relP=k=>(x,y,z)=>{const S=PS(k),lx=S.front?S.X-x:x-S.X,lz=S.front?-z:z;return{t:Math.atan2(lx-PRX,lz-PRZ),r:Math.hypot(lx-PRX,lz-PRZ),y}};
+const trayPt=S=>[trayX(S),AH+4,trayZ(S)],slotPt=(a,x)=>[x,AH+4,a.lane];
+function mach(q,a,S,H,n){q.push({d:1,start:()=>{S.phase="in"},f:p=>{S.tray.position.z=ZO+(S.m.z-ZO)*ease(p)}});if(S.m.sh)q.push({d:.4,f:p=>S.m.sh(ease(p))});
+  q.push({d:()=>proc[n],start:()=>{S.phase="run"},f:p=>{S.prog=p;S.fx(p);const b=H.b;if(p>=S.m.sw&&b.s!==n)b.set(n)},end:()=>{S.prog=0;S.fx(0);S.tray.position.x=MX}});
+  if(S.m.sh)q.push({d:.4,start:()=>{S.phase="out"},f:p=>S.m.sh(1-ease(p))});q.push({d:1,start:()=>{S.phase="out"},f:p=>{S.tray.position.z=S.m.z+(ZO-S.m.z)*ease(p)}},{d:0,start:()=>{S.phase="idle"}})}
+function pairQ(a,k){const q=[],R=PS(k),c={p:{...HOME}},rl=relP(k),SA=B[2*k-1],SB=B[2*k],H={get b(){return a.board}},P=v=>rl(...v),dk=dockP(k);
+  const toTray=S=>()=>{const b=H.b;put(b,S.tray,2);b.rotation.y=S.by;S.board=b},fromTray=S=>()=>{S.board=null;return H.b},toAMR=()=>{const b=H.b;put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s};
+  q.push({d:.3,start:()=>{a.ph="dock";SA.owner=SB.owner=a;a.n=SA.n}});
+  if(k===1){q.push({d:()=>proc[1],start:()=>{SA.phase="run"},f:p=>{SA.prog=p;SA.fx(p);const b=H.b;if(p>.5&&!b.s){b.set(1);put(b,SA.tray,2);SA.board=b}},end:()=>{SA.prog=0;SA.fx(0)}},{d:1,start:()=>{SA.phase="out"},f:p=>{SA.tray.position.z=SA.m.z+(ZO-SA.m.z)*ease(p)}});
+    pick(q,R,c,P(trayPt(SA)),fromTray(SA));place(q,R,c,P(slotPt(a,dk-150)),toAMR);mv(q,R,c,{...HOME});q.push({d:0,start:()=>{SA.phase="idle"}},{d:.6,f:p=>{SA.tray.position.z=ZO+(SA.m.z-ZO)*ease(p)}});
+    q.push(lin(a,dk+150,a.lane));q.push({d:.2,start:()=>{a.ph="dock"}});pick(q,R,c,P(slotPt(a,dk+150)),()=>H.b);place(q,R,c,P(trayPt(SB)),toTray(SB));mv(q,R,c,{...HOME});mach(q,a,SB,H,2);pick(q,R,c,P(trayPt(SB)),fromTray(SB));place(q,R,c,P(slotPt(a,dk+150)),toAMR)}
+  else{if(k===5){q.push({d:0,start:()=>{a.ph="wait"}},{d:()=>0,wait:()=>belt.st==="ready"});pick(q,R,c,P([XB,AH+4,ZBP]),()=>{const x=belt.b;belt.b=null;belt.st="empty";a.board&&a.board.removeFromParent();a.board=x;return x})}
+    else pick(q,R,c,P(slotPt(a,dk)),()=>H.b);
+    place(q,R,c,P(trayPt(SA)),toTray(SA));mv(q,R,c,{...HOME});mach(q,a,SA,H,SA.n);pick(q,R,c,P(trayPt(SA)),fromTray(SA));place(q,R,c,P(trayPt(SB)),toTray(SB));mv(q,R,c,{...HOME});mach(q,a,SB,H,SB.n);pick(q,R,c,P(trayPt(SB)),fromTray(SB));
+    if(k===4){q.push({d:0,wait:()=>belt.st==="empty"});place(q,R,c,P([XB,AH+4,-ZBP]),()=>{const b=H.b;line.add(b);b.position.set(XB,AH+2,-ZBP);b.rotation.set(0,0,0);belt.b=b;belt.p=0;belt.st="moving";a.board=makeBoard();a.carry=0})}
+    else place(q,R,c,P(slotPt(a,dk)),toAMR)}
+  mv(q,R,c,{...HOME});q.push({d:0,start:()=>{SA.owner=SB.owner=null}});return q}
+function planP(a){const k=a.pk;
+  if(a.st==="pair"){a.st="next";return pairQ(a,k)}
+  if(a.st==="next"){if(k===4||k===8){a.st=k===4?"pair":"out";a.pk=k===4?1:8;return k===4?[lin(a,dockP(1)-150,a.lane)]:[lin(a,-2240,a.lane)]}a.pk=k+1;a.to=2*a.pk-1;a.st="pair";PS(a.pk).owner=PS(a.pk+0)&&PS(a.pk).owner;return[lin(a,dockP(a.pk)+(a.pk===1?-150:0),a.lane,1)]}
+  if(a.st==="out"){const b=a.board;a.st="pair";a.pk=5;return[{d:.3,start:()=>{a.ph="dock"}},{d:1.4,f:p=>{b.position.x=-200*ease(p)},end:()=>{if(bins.length>=5)bins.splice(0).forEach(o=>o.removeFromParent());bins.push(b);put(b,outP,30+(bins.length-1)*7);b.rotation.y=Math.PI/2;a.board=makeBoard();scene.add(a.board);a.carry=0;done++;finish.push(clock)}},lin(a,dockP(5),a.lane)]}
+  return[{d:.25}]}
+function mkP(){belt.b&&belt.b.removeFromParent();belt.b=null;belt.st="empty";belt.p=0;
+  const A={g:amrs[0],n:1,to:1,lane:-DZ,board:makeBoard(),q:[],t:0,ph:"dock",carry:0,st:"pair",pk:1,plan:planP},Bg={g:amrs[1],n:9,to:9,lane:DZ,board:makeBoard(),q:[],t:0,ph:"wait",carry:0,st:"pair",pk:5,plan:planP};
+  scene.add(A.board);scene.add(Bg.board);for(const a of[A,Bg]){a.g.visible=true;a.g.rotation.y=0}A.g.position.set(dockP(1)-150,0,-DZ);Bg.g.position.set(dockP(5),0,DZ);return[A,Bg]}
+function estP(){const F={board:{s:0},g:{position:{x:0,z:0},slot:null},lane:-DZ,carry:0},dur=q=>q.reduce((s,x)=>s+(typeof x.d==="function"?(x.wait?0:x.d()):x.d),0),tr=(x,y)=>tTime(Math.abs(x-y));let a=0,b=0;
+  for(let k=1;k<=4;k++){F.lane=-DZ;F.g.position.x=dockP(k);a+=dur(pairQ(F,k));if(k<4)a+=tr(dockP(k),dockP(k+1))}a+=tr(dockP(4),dockP(1)-150);
+  for(let k=5;k<=8;k++){F.lane=DZ;F.g.position.x=dockP(k);b+=dur(pairQ(F,k));if(k<8)b+=tr(dockP(k),dockP(k+1))}b+=tr(dockP(8),-2240)*2+1.7+tr(-2240,dockP(5))-tr(dockP(8),-2240);
+  for(let n=1;n<=N;n++)B[n].owner=null;cyc=a-tr(dockP(4),dockP(1)-150)+BT+b-tr(-2240,dockP(5));EST=3600/Math.max(a,b)}
+function beltStep(dt){if(belt.st!=="moving")return;belt.p=Math.min(1,belt.p+dt/BT);beltTex.t.offset.y-=dt*.45;if(belt.b)belt.b.position.z=MP?-ZBP+2*ZBP*ease(belt.p):-ZB+2*ZB*ease(belt.p);if(belt.p>=1)belt.st="ready"}
 function mk2(){belt.b&&belt.b.removeFromParent();belt.b=null;belt.st="empty";belt.p=0;
   const A={g:mob.g,rob:mob.rob,R:{rob:mob.rob,grip:0},n:1,to:1,lane:-DZ,board:makeBoard(),q:[],t:0,ph:"dock",carry:0,st:{k:"visit",n:1}},Bg={g:mob2.g,rob:mob2.rob,R:{rob:mob2.rob,grip:0},n:9,to:9,lane:DZ,board:null,q:[],t:0,ph:"wait",carry:0,st:{k:"pickB"}};
   A.plan=Bg.plan=plan2;scene.add(A.board);mob.g.position.set(stopX(B[1]),0,-DZ);mob.g.rotation.y=0;mob2.g.position.set(P2.x,0,P2.z);mob2.g.rotation.y=P2.y;mob.g.visible=mob2.g.visible=true;B[1].owner=A;mob2.rob.pose(HM.t,HM.r,HM.y);return[A,Bg]}
@@ -552,12 +587,12 @@ function est2(){const F={board:{s:0},g:{},carry:0,R:{rob:mob.rob,grip:0}},dur=q=
   const xf=7+5;const cA=a+tr(X(8),CTA)+xf+tr(CTA,X(1)),cB=b+xf+tr(CTB,X(9))+tr(X(16),CO)+xf+tr(CO,CTB);cyc=a+tr(X(8),CTA)+xf+BT+xf+tr(CTB,X(9))+b+tr(X(16),CO)+xf;EST=3600/Math.max(cA,cB)}
 function travel(a,m){const pa=path(a.n,m),S=B[a.n],T0=tTime(pa.len);a.to=m;S.owner=null;S.phase="idle";B[m].owner=a;stat.minT=Math.min(stat.minT,T0);const from=a.n;
   return[{d:T0,start:()=>{a.ph="move"},f:p=>{const q=pa.at(tDist(p*T0,pa.len));a.g.position.set(q[0],0,q[1])},end:()=>{a.n=m}}]}
-function step(a,dt){a.t+=dt;while(a.q.length){const s=a.q[0];if(!s.on){s.on=1;s.D=typeof s.d==="function"?s.d():s.d;s.start&&s.start()}const p=s.D?Math.min(1,a.t/s.D):1;s.f&&s.f(p);if(p<1)return;a.t-=s.D;s.end&&s.end();a.q.shift()}
+function step(a,dt){a.t+=dt;while(a.q.length){const s=a.q[0];if(s.wait&&!s.on&&!s.wait()){a.t=0;return}if(!s.on){s.on=1;s.D=typeof s.d==="function"?s.d():s.d;s.start&&s.start()}const p=s.D?Math.min(1,a.t/s.D):1;s.f&&s.f(p);if(p<1)return;a.t-=s.D;s.end&&s.end();a.q.shift()}
   if(a.plan){a.q=a.plan(a);return}if(a.arr){a.arr=0;a.q=VIS(a,a.n);return}
   const m=nxt(a.n);if(!B[m].owner){a.q=travel(a,m);a.arr=1}else{a.ph="wait";a.t=0}}
-function reset(){agents.forEach(a=>{a.board&&a.board.removeFromParent();a.g.visible=false});if(!NV){mob.g.rotation.y=mob2.g.rotation.y=0;conv.visible=obin.visible=MOB2;belt.b&&belt.b.removeFromParent();belt.b=null;mob2.rob.pose(HM.t,HM.r,HM.y)}bins.forEach(b=>b.removeFromParent());bins=[];clock=0;done=0;finish=[];
-  for(let n=1;n<=N;n++){const S=B[n];S.owner=null;S.board=null;S.phase="idle";S.prog=0;S.grip=0;S.fx(0);if(S.m.sh)S.m.sh(0);S.tray.position.set(MX,90,S.home);S.rob.pose(HOME.t,HOME.r,HOME.y);S.rob.g.visible=!MOB}mbin.visible=MOB&&!MOB2;reach.visible=reach.visible&&!MOB;NV?mob.rob.pose(HN.t,HN.r,HN.y):mob.rob.pose(HM.t,HM.r,HM.y);
-  if(MOB2){agents=mk2();est2();return}const start=nAMR===1?[1]:Array.from({length:nAMR},(_,i)=>1+Math.floor((i*16/nAMR+1)%16)).reverse();
+function reset(){agents.forEach(a=>{a.board&&a.board.removeFromParent();a.g.visible=false});if(!NV){mob.g.rotation.y=mob2.g.rotation.y=0;conv.visible=obin.visible=MOB2;convP.visible=outP.visible=MP;belt.b&&belt.b.removeFromParent();belt.b=null;mob2.rob.pose(HM.t,HM.r,HM.y)}bins.forEach(b=>b.removeFromParent());bins=[];clock=0;done=0;finish=[];
+  for(let n=1;n<=N;n++){const S=B[n];S.owner=null;S.board=null;S.phase="idle";S.prog=0;S.grip=0;S.fx(0);if(S.m.sh)S.m.sh(0);S.tray.position.set(MX,90,S.home);S.rob.g.position.set(MP?PRX:RX,0,MP?PRZ:RZ);S.rob.pose(HOME.t,HOME.r,HOME.y);S.rob.g.visible=MP?n%2===1:!MOB}mbin.visible=MOB&&!MOB2;reach.visible=reach.visible&&!MOB;NV?mob.rob.pose(HN.t,HN.r,HN.y):mob.rob.pose(HM.t,HM.r,HM.y);
+  if(MP){agents=mkP();estP();return}if(MOB2){agents=mk2();est2();return}const start=nAMR===1?[1]:Array.from({length:nAMR},(_,i)=>1+Math.floor((i*16/nAMR+1)%16)).reverse();
   agents=start.map((n,i)=>{const g=MOB?mob.g:amrs[i],S=B[n],b=makeBoard(),a={g,n,board:b,q:[],t:0,ph:"dock",carry:0,arr:0,to:n,t0:null};if(MOB){a.rob=mob.rob;a.R={rob:mob.rob,grip:0}}g.visible=true;g.position.set(stopX(S),0,S.front?DZ:-DZ);S.owner=a;if(n>1){b.set(n-1);a.carry=n-1;put(b,g.slot,0)}else scene.add(b);a.q=VIS(a,n);return a});est()}
 /* ước tính sản lượng bằng cách cộng các bước thật */
 let cyc=0,EST=0;
@@ -583,10 +618,10 @@ $("strip").onclick=e=>{const b=e.target.closest("button");if(b)select(+b.dataset
 $("prev").onclick=()=>select(prv(sel),1);$("next").onclick=()=>select(nxt(sel),1);
 $("cams").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.c)return view(b.dataset.c);const o={case:caseG,dim,reach}[b.dataset.t];o.visible=!o.visible;(o.userData.extra||[]).forEach(x=>x.visible=o.visible);b.setAttribute("aria-pressed",o.visible)};
 document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==="case"));
-const mode=(k,m=false,two=false)=>{MOB=m;MOB2=two&&!NV;nAMR=m?(MOB2?2:1):Math.max(1,Math.min(8,k));$("nam").textContent=nAMR+" AMR";$("m2").setAttribute("aria-pressed",MOB2);$("m1").setAttribute("aria-pressed",!m&&nAMR===1);$("m4").setAttribute("aria-pressed",!m&&nAMR>1);$("mm").setAttribute("aria-pressed",m&&!MOB2);$("minus").disabled=$("plus").disabled=m;
-  $("rh").textContent=NV?"Robot Nova 2 trên AMR":MOB2?"Robot Magician trên AMR "+"phục vụ trạm này":m?"Robot Magician trên AMR":"Robot Magician tại trạm";document.querySelector("[data-t=reach]").disabled=m;document.querySelector("[data-t=reach]").setAttribute("aria-pressed",reach.visible&&!m);
-  if(!NV)try{history.replaceState(null,"",MOB2?"#hai-amr":m?"#robot-amr":location.pathname+location.search)}catch(e){}reset()};
-$("mm").onclick=()=>mode(1,true);$("m2").onclick=()=>mode(1,true,true);
+const mode=(k,m=false,two=false,mp=false)=>{MP=mp&&!NV;if(MP){m=false;two=false}MOB=m;MOB2=two&&!NV;$("mp").setAttribute("aria-pressed",MP);nAMR=MP?2:m?(MOB2?2:1):Math.max(1,Math.min(8,k));$("nam").textContent=nAMR+" AMR";$("m2").setAttribute("aria-pressed",MOB2);$("m1").setAttribute("aria-pressed",!MP&&!m&&nAMR===1);$("m4").setAttribute("aria-pressed",!MP&&!m&&nAMR>1);$("mm").setAttribute("aria-pressed",m&&!MOB2);$("minus").disabled=$("plus").disabled=m||MP;
+  $("rh").textContent=NV?"Robot Nova 2 trên AMR":MOB2?"Robot Magician trên AMR "+"phục vụ trạm này":m?"Robot Magician trên AMR":"Robot Magician tại trạm";if(m||MP)reach.visible=false;document.querySelector("[data-t=reach]").disabled=m||MP;document.querySelector("[data-t=reach]").setAttribute("aria-pressed",reach.visible);
+  if(!NV)try{history.replaceState(null,"",MP?"#8-robot":MOB2?"#hai-amr":m?"#robot-amr":location.pathname+location.search)}catch(e){}reset()};
+$("mm").onclick=()=>mode(1,true);$("m2").onclick=()=>mode(1,true,true);$("mp").onclick=()=>mode(2,false,false,true);
 $("m1").onclick=()=>mode(1);$("m4").onclick=()=>mode(4);$("minus").onclick=()=>mode(nAMR-1);$("plus").onclick=()=>mode(nAMR+1);$("reset").onclick=reset;
 const setRun=v=>{run=v;$("play").textContent=v?"Tạm dừng":"Chạy"};$("play").onclick=()=>setRun(!run);
 const spd=s=>{speed=s;[...$("spd").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===s))};$("spd").onclick=e=>{const b=e.target.closest("button");if(b)spd(+b.dataset.s)};
@@ -596,7 +631,7 @@ addEventListener("keydown",e=>{if(/INPUT|BUTTON/.test(e.target.tagName))return;i
 /* ---------- vòng lặp ---------- */
 const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
 const lastA=V3(0,0,0);let followed=0;
-function sim(dt){clock+=dt;for(const a of agents)step(a,dt);if(MOB2)beltStep(dt)}
+function sim(dt){clock+=dt;for(const a of agents)step(a,dt);if(MOB2||MP)beltStep(dt)}
 function visuals(now){const bl=Math.floor(now/350)%2;
   for(let n=1;n<=N;n++){const S=B[n],ph=S.phase,k=[ph==="run"||ph==="in"||ph==="out",ph==="idle",false];if(ph==="dock")k[1]=bl;S.lamp.forEach((m,i)=>{const q="gyr"[i];m.material=L[q+(k[i]?1:0)]});const key=ph+(ph==="run"?Math.floor(S.prog*24):"");if(S.key!==key){S.key=key;S.lcd.draw(n,ph,S.prog)}}
   for(const a of agents){const m=a.ph==="move"?L.cy:a.ph==="wait"?L.y1:a.ph==="dock"&&bl?L.off:L.g1;a.g.led.forEach(o=>o.material=m)}
@@ -605,9 +640,9 @@ function vacuum(){for(let n=1;n<=N;n++)B[n].rob.n.vac.material=B[n].grip?L.g1:L.
 let uiT=0;
 function ui(){const S=B[sel],w=S.owner;const inc=w&&w.ph==="move"?1:0,held=w&&w.ph==="wait";const t=inc?["AMR đang chạy tới","wait"]:held?["Xong, chờ trạm sau trống","wait"]:PH[S.phase];$("sb").textContent=t[0];$("sb").className="badge "+t[1];
   const i=inc?0:{dock:1,in:2,run:3,out:4}[S.phase];[...$("ph").children].forEach((e,j)=>e.className=j===i?"on":"");
-  const ag=MOB?(S.owner&&S.owner.R?S.owner:agents[MOB2&&S.n>8?1:0]):null,rb=MOB?ag.rob||mob.rob:S.rob,gp=MOB?ag.R.grip:S.grip;
+  const pr=MP?B[S.n%2?S.n:S.n-1]:null,ag=MOB?(S.owner&&S.owner.R?S.owner:agents[MOB2&&S.n>8?1:0]):null,rb=MP?pr.rob:MOB?ag.rob||mob.rob:S.rob,gp=MP?pr.grip:MOB?ag.R.grip:S.grip;if(MP)$("rh").textContent="Robot "+pr.n+","+(pr.n+1)+" (Magician Lite)";
   $("vac").textContent=gp?"Giác hút: đang hút bản mạch":"Giác hút: đã nhả";
-  const LX=NV?LIMN:LIM,ri=axI.length-1;rb.q.forEach((v,j)=>{axI[j].style.left=(v-LX[j][0])/(LX[j][1]-LX[j][0])*100+"%";axE[j].textContent=v.toFixed(0)+"°"});axI[ri].style.left=rb.r/(NV?625:320)*100+"%";axE[ri].textContent=rb.r.toFixed(0)+" mm";
+  const LX=NV?LIMN:MP?LIML:LIM,ri=axI.length-1;rb.q.forEach((v,j)=>{axI[j].style.left=(v-LX[j][0])/(LX[j][1]-LX[j][0])*100+"%";axE[j].textContent=v.toFixed(0)+"°"});axI[ri].style.left=rb.r/(NV?625:MP?340:320)*100+"%";axE[ri].textContent=rb.r.toFixed(0)+" mm";
   if(S.prog!==ui.p){ui.p=S.prog;if(sel===14||sel===10)pair(S.prog)}
   chips.forEach((c,j)=>{const s=B[j+1];c.className=s.owner&&s.owner.ph!=="move"?"busy":"";c.style.setProperty("--p",s.prog)});
   $("k1").textContent=done;$("k2").textContent="≈ "+EST.toFixed(0)+" tấm/giờ";$("k3").textContent=mmss(cyc);$("k4").textContent=stat.minT<1e8?stat.minT.toFixed(1).replace(".",",")+" giây":"–";$("k5").textContent=mmss(clock)}
@@ -624,12 +659,12 @@ const QS=[{px:1,sh:2},{px:.8,sh:4},{px:.65,sh:0}];
 function setQ(q){Q=q;R.shadowMap.enabled=QS[q].sh>0;scene.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined&&!o.material.isMeshBasicMaterial)o.material.needsUpdate=true});R.shadowMap.needsUpdate=true;fit()}
 function perf(dt){if(document.hidden)return;acc+=dt;nf++;if(acc<2)return;const fps=nf/acc;acc=0;nf=0;if(fps<24&&Q<2){if(++lowT>=1){lowT=0;setQ(Q+1)}}else lowT=0}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.06,(now-last)/1000);last=now;if(run)sim(dt*speed);visuals(now);vacuum();uiT+=dt;if(uiT>.08){uiT=0;ui()}frameCam(dt);fc++;if(QS[Q].sh&&fc%QS[Q].sh===0)R.shadowMap.needsUpdate=true;syncRobots();R.render(scene,cam);perf(dt)}
-spd(1);sheet();fit();NV||location.hash==="#robot-amr"?mode(1,true):location.hash==="#hai-amr"?mode(1,true,true):mode(4);view("all");cam.position.copy(goal[0]);ctl.target.copy(goal[1]);
+spd(1);sheet();fit();NV||location.hash==="#robot-amr"?mode(1,true):location.hash==="#hai-amr"?mode(1,true,true):location.hash==="#8-robot"?mode(2,false,false,true):mode(4);view("all");cam.position.copy(goal[0]);ctl.target.copy(goal[1]);
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)setRun(false);
 const redraw=()=>{deckTex.draw();hmi.draw();for(let n=1;n<=N;n++)B[n].key=null;led.k=null;pair(0)};
 if(document.fonts&&document.fonts.load)Promise.all(["700 40px 'Be Vietnam Pro'","500 40px 'Be Vietnam Pro'","600 40px 'Noto Sans KR'"].map(f=>document.fonts.load(f,"Mạ 원자재"))).then(redraw,()=>{});
 vacuum();visuals(0);ui();syncRobots();R.render(scene,cam);$("load").style.display="none";
-window.__sim={belt,mob2,scene,mob,amrs,stat,statN,NV,sim,B,get agents(){return agents},get done(){return done},get finish(){return finish},mode,select,view,setRun,R,get est(){return[cyc,EST]},snap(){if(goal){cam.position.copy(goal[0]);ctl.target.copy(goal[1])}frameCam(1);vacuum();visuals(0);ui();syncRobots();R.render(scene,cam)},caseG,cam,ctl};
+window.__sim={statL,belt,mob2,scene,mob,amrs,stat,statN,NV,sim,B,get agents(){return agents},get done(){return done},get finish(){return finish},mode,select,view,setRun,R,get est(){return[cyc,EST]},snap(){if(goal){cam.position.copy(goal[0]);ctl.target.copy(goal[1])}frameCam(1);vacuum();visuals(0);ui();syncRobots();R.render(scene,cam)},caseG,cam,ctl};
 requestAnimationFrame(loop);
 }
 }
