@@ -91,7 +91,7 @@ h1{width:100%}header{padding:9px 12px;gap:7px}.seg button,.seg span{padding:0 9p
 <header>
   <h1>Phương án Nova 2 trên AMR · PCB TLB VINA</h1>
   <a class="alt" id="alt" href="./">Phương án Magician</a>
-  <div class="seg" role="group" aria-label="Chế độ" hidden><button id="m1">Showroom: 1 AMR</button><button id="m4">Nhà máy</button><button id="mm">Robot trên AMR</button><button id="m2">2 robot trên AMR</button><button id="mp">8 robot + 2 AMR</button><button id="minus" aria-label="Bớt một xe AMR">−</button><span id="nam">4 AMR</span><button id="plus" aria-label="Thêm một xe AMR">+</button></div>
+  <div class="seg" role="group" aria-label="Chế độ" hidden><button id="m1">Showroom: 1 AMR</button><button id="m4">Nhà máy</button><button id="mm">Robot trên AMR</button><button id="m2">2 robot trên AMR</button><button id="mp">8 MG400 + 2 AMR</button><button id="minus" aria-label="Bớt một xe AMR">−</button><span id="nam">4 AMR</span><button id="plus" aria-label="Thêm một xe AMR">+</button></div>
   <div class="seg" role="group" aria-label="Tốc độ" id="spd"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="4">4×</button><button data-s="10">10×</button></div>
   <div class="seg"><button id="play">Tạm dừng</button><button id="reset">Chạy lại</button></div>
 </header>
@@ -227,7 +227,7 @@ function bake(node){
 const tex=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;const x=c.getContext("2d");const o={c,x,t,draw:(...a)=>{f(x,w,h,...a);t.needsUpdate=true}};return o};
 /* ---------- nhà xưởng ---------- */
 const env=new T.Group();scene.add(env);
-let MP=false;const LIML=[[-135,135],[-5,80],[-10,85],[-135,135]],statL={j:LIML.map(()=>[999,-999]),rmax:0};const NV=!!window.NOVA,DY=NV?900:750,PIT=380,ROWZ=250,DZ=NV?280:185,LZ=NV?180:115;if(NV)env.position.z=-650;
+let MP=false;const LIML=[[-160,160],[-25,85],[-25,105],[-180,180]],statL={j:LIML.map(()=>[999,-999]),rmax:0};const NV=!!window.NOVA,DY=NV?900:750,PIT=380,ROWZ=250,DZ=NV?280:185,LZ=NV?180:115;if(NV)env.position.z=-650;
 {const f=tex(1024,1024,(c,w,h)=>{c.fillStyle="#84958e";c.fillRect(0,0,w,h);let s=7;for(let i=0;i<5000;i++){s=s*16807%2147483647;const a=s%w;s=s*16807%2147483647;c.fillStyle=s%2?"#ffffff12":"#0000000c";c.fillRect(a,s%h,3,3)}});f.draw();f.t.wrapS=f.t.wrapT=T.RepeatWrapping;f.t.repeat.set(9,7);
 const flo=keep(add(env,new T.PlaneGeometry(22000,15000),new T.MeshStandardMaterial({map:f.t,roughness:.32,metalness:.05}),0,0,4500));flo.rotation.x=-Math.PI/2;flo.receiveShadow=true;
 const wall=M("#b9c6c0",.9);wall.userData.nc=1;box(env,wall,22000,4200,80,0,2100,-1120);const sk=M("#2b6252",.7);sk.userData.nc=1;box(env,sk,22000,320,10,0,160,-1076);
@@ -482,10 +482,10 @@ function path(a,b){const s=B[a],e=B[b],zs=s.front?1:-1,ze=e.front?1:-1,sx=stopX(
 const tTime=l=>l/VMAX+VMAX/ACC,tDist=(t,l)=>{const ta=VMAX/ACC,T0=tTime(l);if(t<ta)return ACC*t*t/2;if(t>T0-ta){const r=Math.max(0,T0-t);return l-ACC*r*r/2}return VMAX*(t-ta/2)};
 const cylTo=(x,z,y)=>({t:Math.atan2(x-RX,z-RZ),r:Math.hypot(x-RX,z-RZ),y});
 const A0=cylTo(0,-185,AH+4),B0=cylTo(MX,ZO,AH+4),C0=cylTo(345,-275,40);
-const up=(p,y=165)=>{if(NV)return{...p,y:p.y+130};let h=y;while(h>p.y+40&&(ik(p.r,h).j2*deg<-3||MP&&ik(p.r,h).j3*deg<-8.5))h-=5;return{...p,y:h}};
+const up=(p,y=165)=>{if(NV)return{...p,y:p.y+130};if(MP){let h=y+15;const bad=hh=>{const k=ikG(p.r,hh);return k.j2*deg<-20||k.j3*deg<-20||!k.ok};while(h>p.y+40&&bad(h))h-=5;return{...p,y:h}}let h=y;while(h>p.y+40&&(ik(p.r,h).j2*deg<-3||MP&&0))h-=5;return{...p,y:h}};
 let run=true,speed=1,nAMR=4,clock=0,done=0,finish=[],agents=[],binCount=0,bins=[];
 const setPhase=(a,S,ph)=>{a.ph=ph;if(S)S.phase=ph};
-function mv(q,S,c,to){const fr=c.p,d=NV?Math.max(.35,Math.abs(to.t-fr.t)/1.7,Math.hypot(to.r-fr.r,to.y-fr.y)/420):Math.max(.28,Math.abs(to.t-fr.t)/2.6,Math.hypot(to.r-fr.r,to.y-fr.y)/230);c.p=to;q.push({d,f:p=>{const e=ease(p);S.rob.pose(fr.t+(to.t-fr.t)*e,fr.r+(to.r-fr.r)*e,fr.y+(to.y-fr.y)*e)}})}
+function mv(q,S,c,to){const fr=c.p,d=NV?Math.max(.35,Math.abs(to.t-fr.t)/1.7,Math.hypot(to.r-fr.r,to.y-fr.y)/420):Math.max(.28,Math.abs(to.t-fr.t)/(MP?3.2:2.6),Math.hypot(to.r-fr.r,to.y-fr.y)/(MP?300:230));c.p=to;q.push({d,f:p=>{const e=ease(p);S.rob.pose(fr.t+(to.t-fr.t)*e,fr.r+(to.r-fr.r)*e,fr.y+(to.y-fr.y)*e)}})}
 function pick(q,S,c,pt,board){mv(q,S,c,up(pt));mv(q,S,c,pt);q.push({d:.3,start:()=>{S.grip=1},end:()=>{S.rob.tip.attach(board())}});mv(q,S,c,up(pt))}
 function place(q,S,c,pt,to){mv(q,S,c,up(pt,pt.y<80?125:165));mv(q,S,c,pt);q.push({d:.3,start:()=>{S.grip=0},end:to});mv(q,S,c,up(pt,pt.y<80?125:165))}
 function visit(a,n){const S=B[n],q=[],c={p:{...HOME}},b=a.board,amr=a.g;
@@ -546,29 +546,69 @@ function plan2(a){const s=a.st,zA=a.lane;
     pick(q,R,c,rl(XT,AH+4,ZB),()=>{b=belt.b;belt.b=null;belt.st="empty";a.board=b;return b});place(q,R,c,SLP,()=>{put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s});mv(q,R,c,{...HM});a.st={k:"unpark"};return q}
   if(s.k==="out"){const b=a.board;pick(q,R,c,SLP,()=>b);place(q,R,c,rl(XO,50,0),()=>{if(bins.length>=5)bins.splice(0).forEach(o=>o.removeFromParent());bins.push(b);put(b,obin,24+(bins.length-1)*8);b.rotation.y=0;a.board=null;a.carry=0;done++;finish.push(clock)});mv(q,R,c,{...HM});a.st={k:"goT"};return q}
   return[{d:.25}]}
-/* ---------- phương án 8 robot Magician Lite + 2 AMR ---------- */
-const PRX=230,PRZ=-390,XB=1950,ZBP=215;
+/* ---------- phương án 8 robot Dobot MG400 + 2 AMR ---------- */
+const PRX=230,PRZ=-420,XB=1950,ZBP=215;
 const convP=dyn(line,XB,0,0);convP.visible=false;{const h=290;for(const z of[-h+15,0,h-15])for(const x of[-80,80])box(convP,alu,10,80,10,x,40,z);for(const x of[-92,92])box(convP,alu,8,18,2*h+16,x,88,0);box(convP,rub,170,6,2*h,0,85,0);const bs=add(convP,new T.PlaneGeometry(168,2*h-2),new T.MeshStandardMaterial({map:beltTex.t,roughness:.8}),0,88.2,0);bs.rotation.x=-Math.PI/2;for(const z of[-h,h])cyl(convP,steel,7,174,0,83,z,"x",16);rbox(convP,dark,34,34,40,4,104,70,0);convP.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 const outP=dyn(line,-2440,0,DZ);outP.visible=false;{box(outP,alu,110,4,180,0,4,0);for(const[w,d,x,z]of[[110,4,0,-90],[110,4,0,90],[4,180,-55,0]])box(outP,grnM,w,44,d,x,24,z);box(outP,alu,60,8,150,85,70,0);outP.traverse(o=>{if(o.isMesh){o.userData.keep=1;o.castShadow=o.receiveShadow=true}})}
 const PS=k=>B[2*k-1],PM=k=>{const S=PS(k);return S.front?S.X-PRX:S.X+PRX};
 const dockP=k=>PM(k)+(k===4?-40:k===5?-170:0);
 const relP=k=>(x,y,z)=>{const S=PS(k),lx=S.front?S.X-x:x-S.X,lz=S.front?-z:z;return{t:Math.atan2(lx-PRX,lz-PRZ),r:Math.hypot(lx-PRX,lz-PRZ),y}};
 const trayPt=S=>[trayX(S),AH+4,trayZ(S)],slotPt=(a,x)=>[x,AH+4,a.lane];
+
+/* ---------- robot Dobot MG400: 4 trục, tay sau 175, tay trước 175, tầm với 440 ---------- */
+const L1G=175,L2G=175,SHG=160,OXG=43,WRG=66,WDG=140,HG={t:.45,r:250,y:220};
+function ikG(r,y){const w=r-WRG-OXG,v=y+WDG-SHG,D=Math.hypot(w,v),q=(L1G*L1G+D*D-L2G*L2G)/(2*L1G*D);const th=Math.atan2(v,w)+Math.acos(Math.min(1,Math.max(-1,q)));const ey=L1G*Math.sin(th),er=L1G*Math.cos(th);return{j2:Math.PI/2-th,j3:-Math.atan2(v-ey,w-er),ok:Math.abs(q)<=1&&D<=L1G+L2G}}
+function mgProto(){const g=new T.Group();
+  /* đế 190 × 190 */
+  rbox(g,wht,190,64,190,14,0,32,0);box(g,dark,182,6,182,0,3,0);rbox(g,gr2,120,26,3,2,0,36,95);cyl(g,L.g1,3.5,3,70,40,96,"z");rbox(g,blk,30,3,14,1,-62,64.5,-70);
+  const t=dyn(g);t.name="t";
+  cyl(t,gr2,80,8,0,68,0,"y",40);rbox(t,wht,124,62,132,24,0,102,6);
+  for(const s of[-1,1]){rbox(t,wht,20,104,96,9,s*41,SHG-22,OXG-6);cyl(t,wht,40,18,s*44,SHG,OXG,"x",32);cyl(t,blk,31,4,s*54,SHG,OXG,"x",32);cyl(t,gr2,12,2,s*56.5,SHG,OXG,"x",20)}
+  rbox(t,blk,60,40,8,4,0,108,-60);
+  /* tay sau */
+  const a=dyn(t,0,SHG,OXG);a.name="a";
+  side(a,wht,[...arc(0,0,27,180,360,14),...arc(0,L1G,24,0,180,14)],54,0,4);cyl(a,blk,24,58,0,0,0,"x",28);
+  box(a,gr2,8,L1G-40,8,0,L1G/2,-30);for(const s of[-1,1])cyl(a,blk,26,6,s*30,L1G,0,"x",28);box(a,dark,56,40,2,0,L1G*.55,26);
+  /* tay trước */
+  const f=dyn(a,0,L1G,0);f.name="f";
+  side(f,wht,[...arc(0,0,25,90,270,14),[60,-23],[L2G,-19],...arc(L2G,0,19,-90,90,10),[60,23]],46,0,4);box(f,dark,8,2,L2G-50,0,24,L2G/2);cyl(f,gr2,20,50,0,0,0,"x",24);
+  /* đầu công cụ */
+  const w=dyn(f,0,0,L2G);w.name="w";rbox(w,wht,50,88,72,12,0,-22,44);cyl(w,gr2,19,52,0,0,0,"x",20);rbox(w,blk,40,3,40,1,0,22,44);cyl(w,blk,25,8,0,-68,WRG,"y",28);
+  const j=dyn(w,0,0,WRG);j.name="j";cyl(j,steel,20,10,0,-77,0,"y",28);
+  const k2=dyn(j);k2.name="suck";cyl(k2,wht,12,20,0,-92,0);cyl(k2,steel,4.5,30,0,-117,0);add(k2,new T.CylinderGeometry(7,14,12,24),rub,0,-WDG+6,0);const vl=keep(cyl(k2,L.off,12.6,4,0,-84,0,"y",24));vl.name="vac";
+  g.updateMatrixWorld(true);bake(g);return g}
+const mgP=NV?null:mgProto();
+function makeMG(parent,x,z){const g=mgP.clone(true);g.position.set(x,0,z);g.userData.dyn=1;parent.add(g);const n={};g.traverse(o=>{if(o.name)n[o.name]=o;if(o.isMesh){o.userData.keep=1;o.castShadow=true}});
+  const tip=new T.Group();tip.position.y=-WDG;n.j.add(tip);const o={g,n,tip,p:{...HG},q:[0,0,0,0],mg:1};
+  o.pose=(t,r,y)=>{const k=ikG(r,y);n.t.rotation.y=t;n.a.rotation.x=k.j2;n.f.rotation.x=k.j3-k.j2;n.w.rotation.x=-k.j3;n.j.rotation.y=-t;o.p={t,r,y};o.q=[t*deg,k.j2*deg,k.j3*deg,-t*deg];o.r=r;
+    if(MP&&o.g.visible){o.q.forEach((v,i)=>{statL.j[i][0]=Math.min(statL.j[i][0],v);statL.j[i][1]=Math.max(statL.j[i][1],v)});statL.rmax=Math.max(statL.rmax,r);if(!k.ok)statL.bad=(statL.bad||0)+1}};
+  o.pose(HG.t,HG.r,HG.y);o.g.visible=false;return o}
+let reachP=null,dimP=null;
+if(!NV){for(let n=1;n<=N;n++){const S=B[n];S.rob0=S.rob;if(n%2)S.mg=makeMG(S.g,PRX,PRZ)}
+  reachP=new T.Group();reach.add(reachP);const rm=new T.MeshBasicMaterial({color:"#2f7de1",transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false});
+  for(let n=1;n<=N;n+=2){const S=B[n],m=add(reachP,new T.RingGeometry(150,440,64,1,-Math.PI/2-2.793,5.585),rm,S.front?S.X-PRX:S.X+PRX,5,S.front?-PRZ:PRZ);m.rotation.set(-Math.PI/2,0,S.front?Math.PI:0);m.renderOrder=2;m.userData.keep=1}
+  reachP.visible=false;
+  /* kích thước riêng cho phương án MG400, đo tại robot 3 */
+  dimP=new T.Group();dim.add(dimP);dimP.visible=false;{const S=B[3],m=new T.LineBasicMaterial({color:"#1f5fbf",depthTest:false}),rx=S.X+PRX,rz=PRZ,y=DY+AH+12;
+   const L=(a,b,t,o,s=.7)=>{const l=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),m);l.renderOrder=9;dimP.add(l);const x=tex(512,112,(c,w,h)=>{c.fillStyle="#1f5fbf";rr(c,4,4,w-8,h-8,24);c.fill();c.fillStyle="#fff";c.font=`700 56px ${F}`;c.textAlign="center";c.fillText(t,w/2,76)});x.draw();const sp=new T.Sprite(new T.SpriteMaterial({map:x.t,depthTest:false}));sp.scale.set(512*s,112*s,1);sp.position.copy(a).lerp(b,.5).add(o);sp.renderOrder=10;dimP.add(sp)};
+   const V=(a,b,c)=>new T.Vector3(a,b,c),c0=V(rx,y,rz);
+   L(c0,V(S.X+MX,y,ZO),"300 mm",V(-30,40,-70),.42);L(c0,V(S.X+600+MX,y,ZO),"300 mm",V(30,40,-70),.42);L(c0,V(rx+150,y,-DZ),"Tới AMR 280 mm",V(150,40,10),.42);
+   L(V(rx-95,y,rz-120),V(rx+95,y,rz-120),"Đế MG400 190 mm",V(0,40,-45),.42)}}
 function mach(q,a,S,H,n){q.push({d:1,start:()=>{S.phase="in"},f:p=>{S.tray.position.z=ZO+(S.m.z-ZO)*ease(p)}});if(S.m.sh)q.push({d:.4,f:p=>S.m.sh(ease(p))});
   q.push({d:()=>proc[n],start:()=>{S.phase="run"},f:p=>{S.prog=p;S.fx(p);const b=H.b;if(p>=S.m.sw&&b.s!==n)b.set(n)},end:()=>{S.prog=0;S.fx(0);S.tray.position.x=MX}});
   if(S.m.sh)q.push({d:.4,start:()=>{S.phase="out"},f:p=>S.m.sh(1-ease(p))});q.push({d:1,start:()=>{S.phase="out"},f:p=>{S.tray.position.z=S.m.z+(ZO-S.m.z)*ease(p)}},{d:0,start:()=>{S.phase="idle"}})}
-function pairQ(a,k){const q=[],R=PS(k),c={p:{...HOME}},rl=relP(k),SA=B[2*k-1],SB=B[2*k],H={get b(){return a.board}},P=v=>rl(...v),dk=dockP(k);
+function pairQ(a,k){const q=[],R=PS(k),c={p:{...HG}},rl=relP(k),SA=B[2*k-1],SB=B[2*k],H={get b(){return a.board}},P=v=>rl(...v),dk=dockP(k);
   const toTray=S=>()=>{const b=H.b;put(b,S.tray,2);b.rotation.y=S.by;S.board=b},fromTray=S=>()=>{S.board=null;return H.b},toAMR=()=>{const b=H.b;put(b,a.g.slot,0);b.rotation.y=0;a.carry=b.s};
   q.push({d:.3,start:()=>{a.ph="dock";SA.owner=SB.owner=a;a.n=SA.n}});
   if(k===1){q.push({d:()=>proc[1],start:()=>{SA.phase="run"},f:p=>{SA.prog=p;SA.fx(p);const b=H.b;if(p>.5&&!b.s){b.set(1);put(b,SA.tray,2);SA.board=b}},end:()=>{SA.prog=0;SA.fx(0)}},{d:1,start:()=>{SA.phase="out"},f:p=>{SA.tray.position.z=SA.m.z+(ZO-SA.m.z)*ease(p)}});
-    pick(q,R,c,P(trayPt(SA)),fromTray(SA));place(q,R,c,P(slotPt(a,dk-150)),toAMR);mv(q,R,c,{...HOME});q.push({d:0,start:()=>{SA.phase="idle"}},{d:.6,f:p=>{SA.tray.position.z=ZO+(SA.m.z-ZO)*ease(p)}});
-    q.push(lin(a,dk+150,a.lane));q.push({d:.2,start:()=>{a.ph="dock"}});pick(q,R,c,P(slotPt(a,dk+150)),()=>H.b);place(q,R,c,P(trayPt(SB)),toTray(SB));mv(q,R,c,{...HOME});mach(q,a,SB,H,2);pick(q,R,c,P(trayPt(SB)),fromTray(SB));place(q,R,c,P(slotPt(a,dk+150)),toAMR)}
+    pick(q,R,c,P(trayPt(SA)),fromTray(SA));place(q,R,c,P(slotPt(a,dk-150)),toAMR);mv(q,R,c,{...HG});q.push({d:0,start:()=>{SA.phase="idle"}},{d:.6,f:p=>{SA.tray.position.z=ZO+(SA.m.z-ZO)*ease(p)}});
+    q.push(lin(a,dk+150,a.lane));q.push({d:.2,start:()=>{a.ph="dock"}});pick(q,R,c,P(slotPt(a,dk+150)),()=>H.b);place(q,R,c,P(trayPt(SB)),toTray(SB));mv(q,R,c,{...HG});mach(q,a,SB,H,2);pick(q,R,c,P(trayPt(SB)),fromTray(SB));place(q,R,c,P(slotPt(a,dk+150)),toAMR)}
   else{if(k===5){q.push({d:0,start:()=>{a.ph="wait"}},{d:()=>0,wait:()=>belt.st==="ready"});pick(q,R,c,P([XB,AH+4,ZBP]),()=>{const x=belt.b;belt.b=null;belt.st="empty";a.board&&a.board.removeFromParent();a.board=x;return x})}
     else pick(q,R,c,P(slotPt(a,dk)),()=>H.b);
-    place(q,R,c,P(trayPt(SA)),toTray(SA));mv(q,R,c,{...HOME});mach(q,a,SA,H,SA.n);pick(q,R,c,P(trayPt(SA)),fromTray(SA));place(q,R,c,P(trayPt(SB)),toTray(SB));mv(q,R,c,{...HOME});mach(q,a,SB,H,SB.n);pick(q,R,c,P(trayPt(SB)),fromTray(SB));
+    place(q,R,c,P(trayPt(SA)),toTray(SA));mv(q,R,c,{...HG});mach(q,a,SA,H,SA.n);pick(q,R,c,P(trayPt(SA)),fromTray(SA));place(q,R,c,P(trayPt(SB)),toTray(SB));mv(q,R,c,{...HG});mach(q,a,SB,H,SB.n);pick(q,R,c,P(trayPt(SB)),fromTray(SB));
     if(k===4){q.push({d:0,wait:()=>belt.st==="empty"});place(q,R,c,P([XB,AH+4,-ZBP]),()=>{const b=H.b;line.add(b);b.position.set(XB,AH+2,-ZBP);b.rotation.set(0,0,0);belt.b=b;belt.p=0;belt.st="moving";a.board=makeBoard();a.carry=0})}
     else place(q,R,c,P(slotPt(a,dk)),toAMR)}
-  mv(q,R,c,{...HOME});q.push({d:0,start:()=>{SA.owner=SB.owner=null}});return q}
+  mv(q,R,c,{...HG});q.push({d:0,start:()=>{SA.owner=SB.owner=null}});return q}
 function planP(a){const k=a.pk;
   if(a.st==="pair"){a.st="next";return pairQ(a,k)}
   if(a.st==="next"){if(k===4||k===8){a.st=k===4?"pair":"out";a.pk=k===4?1:8;return k===4?[lin(a,dockP(1)-150,a.lane)]:[lin(a,-2240,a.lane)]}a.pk=k+1;a.to=2*a.pk-1;a.st="pair";PS(a.pk).owner=PS(a.pk+0)&&PS(a.pk).owner;return[lin(a,dockP(a.pk)+(a.pk===1?-150:0),a.lane,1)]}
@@ -594,7 +634,7 @@ function step(a,dt){a.t+=dt;while(a.q.length){const s=a.q[0];if(s.wait&&!s.on&&!
   if(a.plan){a.q=a.plan(a);return}if(a.arr){a.arr=0;a.q=VIS(a,a.n);return}
   const m=nxt(a.n);if(!B[m].owner){a.q=travel(a,m);a.arr=1}else{a.ph="wait";a.t=0}}
 function reset(){agents.forEach(a=>{a.board&&a.board.removeFromParent();a.g.visible=false});if(!NV){mob.g.rotation.y=mob2.g.rotation.y=0;conv.visible=obin.visible=MOB2;convP.visible=outP.visible=MP;belt.b&&belt.b.removeFromParent();belt.b=null;mob2.rob.pose(HM.t,HM.r,HM.y)}bins.forEach(b=>b.removeFromParent());bins=[];clock=0;done=0;finish=[];
-  for(let n=1;n<=N;n++){const S=B[n];S.owner=null;S.board=null;S.phase="idle";S.prog=0;S.grip=0;S.fx(0);if(S.m.sh)S.m.sh(0);S.tray.position.set(MX,90,S.home);S.rob.g.position.set(MP?PRX:RX,0,MP?PRZ:RZ);S.rob.pose(HOME.t,HOME.r,HOME.y);S.rob.g.visible=MP?n%2===1:!MOB}mbin.visible=MOB&&!MOB2;reach.visible=reach.visible&&!MOB;NV?mob.rob.pose(HN.t,HN.r,HN.y):mob.rob.pose(HM.t,HM.r,HM.y);
+  for(let n=1;n<=N;n++){const S=B[n];S.owner=null;S.board=null;S.phase="idle";S.prog=0;S.grip=0;S.fx(0);if(S.m.sh)S.m.sh(0);S.tray.position.set(MX,90,S.home);if(S.mg){S.rob=MP?S.mg:S.rob0;S.mg.g.visible=MP;S.mg.pose(HG.t,HG.r,HG.y)}S.rob0.g.position.set(RX,0,RZ);S.rob0.pose(HOME.t,HOME.r,HOME.y);S.rob0.g.visible=!MP&&!MOB}mbin.visible=MOB&&!MOB2;reach.visible=reach.visible&&!MOB;NV?mob.rob.pose(HN.t,HN.r,HN.y):mob.rob.pose(HM.t,HM.r,HM.y);
   if(MP){agents=mkP();estP();return}if(MOB2){agents=mk2();est2();return}const start=nAMR===1?[1]:Array.from({length:nAMR},(_,i)=>1+Math.floor((i*16/nAMR+1)%16)).reverse();
   agents=start.map((n,i)=>{const g=MOB?mob.g:amrs[i],S=B[n],b=makeBoard(),a={g,n,board:b,q:[],t:0,ph:"dock",carry:0,arr:0,to:n,t0:null};if(MOB){a.rob=mob.rob;a.R={rob:mob.rob,grip:0}}g.visible=true;g.position.set(stopX(S),0,S.front?DZ:-DZ);S.owner=a;if(n>1){b.set(n-1);a.carry=n-1;put(b,g.slot,0)}else scene.add(b);a.q=VIS(a,n);return a});est()}
 /* ước tính sản lượng bằng cách cộng các bước thật */
@@ -622,7 +662,7 @@ $("prev").onclick=()=>select(prv(sel),1);$("next").onclick=()=>select(nxt(sel),1
 $("cams").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.c)return view(b.dataset.c);const o={case:caseG,dim,reach}[b.dataset.t];o.visible=!o.visible;(o.userData.extra||[]).forEach(x=>x.visible=o.visible);b.setAttribute("aria-pressed",o.visible)};
 document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==="case"));
 const mode=(k,m=false,two=false,mp=false)=>{MP=mp&&!NV;if(MP){m=false;two=false}MOB=m;MOB2=two&&!NV;$("mp").setAttribute("aria-pressed",MP);nAMR=MP?2:m?(MOB2?2:1):Math.max(1,Math.min(8,k));$("nam").textContent=nAMR+" AMR";$("m2").setAttribute("aria-pressed",MOB2);$("m1").setAttribute("aria-pressed",!MP&&!m&&nAMR===1);$("m4").setAttribute("aria-pressed",!MP&&!m&&nAMR>1);$("mm").setAttribute("aria-pressed",m&&!MOB2);$("minus").disabled=$("plus").disabled=m||MP;
-  $("rh").textContent=NV?"Robot Nova 2 trên AMR":MOB2?"Robot Magician trên AMR "+"phục vụ trạm này":m?"Robot Magician trên AMR":"Robot Magician tại trạm";if(m||MP)reach.visible=false;document.querySelector("[data-t=reach]").disabled=m||MP;document.querySelector("[data-t=reach]").setAttribute("aria-pressed",reach.visible);
+  $("rh").textContent=NV?"Robot Nova 2 trên AMR":MOB2?"Robot Magician trên AMR "+"phục vụ trạm này":m?"Robot Magician trên AMR":"Robot Magician tại trạm";if(m)reach.visible=false;reach.children.forEach(o=>o.visible=o===reachP?MP:!MP);if(dimP)dimP.visible=MP;document.querySelector("[data-t=reach]").disabled=m;document.querySelector("[data-t=reach]").setAttribute("aria-pressed",reach.visible);
   if(!NV)try{history.replaceState(null,"",MP?"#8-robot":MOB2?"#hai-amr":m?"#robot-amr":location.pathname+location.search)}catch(e){}reset()};
 $("mm").onclick=()=>mode(1,true);$("m2").onclick=()=>mode(1,true,true);$("mp").onclick=()=>mode(2,false,false,true);
 $("m1").onclick=()=>mode(1);$("m4").onclick=()=>mode(4);$("minus").onclick=()=>mode(nAMR-1);$("plus").onclick=()=>mode(nAMR+1);$("reset").onclick=reset;
@@ -643,9 +683,9 @@ function vacuum(){for(let n=1;n<=N;n++)B[n].rob.n.vac.material=B[n].grip?L.g1:L.
 let uiT=0;
 function ui(){const S=B[sel],w=S.owner;const inc=w&&w.ph==="move"?1:0,held=w&&w.ph==="wait";const t=inc?["AMR đang chạy tới","wait"]:held?["Xong, chờ trạm sau trống","wait"]:PH[S.phase];$("sb").textContent=t[0];$("sb").className="badge "+t[1];
   const i=inc?0:{dock:1,in:2,run:3,out:4}[S.phase];[...$("ph").children].forEach((e,j)=>e.className=j===i?"on":"");
-  const pr=MP?B[S.n%2?S.n:S.n-1]:null,ag=MOB?(S.owner&&S.owner.R?S.owner:agents[MOB2&&S.n>8?1:0]):null,rb=MP?pr.rob:MOB?ag.rob||mob.rob:S.rob,gp=MP?pr.grip:MOB?ag.R.grip:S.grip;if(MP)$("rh").textContent="Robot "+pr.n+","+(pr.n+1)+" (Magician Lite)";
+  const pr=MP?B[S.n%2?S.n:S.n-1]:null,ag=MOB?(S.owner&&S.owner.R?S.owner:agents[MOB2&&S.n>8?1:0]):null,rb=MP?pr.rob:MOB?ag.rob||mob.rob:S.rob,gp=MP?pr.grip:MOB?ag.R.grip:S.grip;if(MP)$("rh").textContent="Robot "+pr.n+","+(pr.n+1)+" (MG400)";
   $("vac").textContent=gp?"Giác hút: đang hút bản mạch":"Giác hút: đã nhả";
-  const LX=NV?LIMN:MP?LIML:LIM,ri=axI.length-1;rb.q.forEach((v,j)=>{axI[j].style.left=(v-LX[j][0])/(LX[j][1]-LX[j][0])*100+"%";axE[j].textContent=v.toFixed(0)+"°"});axI[ri].style.left=rb.r/(NV?625:MP?340:320)*100+"%";axE[ri].textContent=rb.r.toFixed(0)+" mm";
+  const LX=NV?LIMN:MP?LIML:LIM,ri=axI.length-1;rb.q.forEach((v,j)=>{axI[j].style.left=(v-LX[j][0])/(LX[j][1]-LX[j][0])*100+"%";axE[j].textContent=v.toFixed(0)+"°"});axI[ri].style.left=rb.r/(NV?625:MP?440:320)*100+"%";axE[ri].textContent=rb.r.toFixed(0)+" mm";
   if(S.prog!==ui.p){ui.p=S.prog;if(sel===14||sel===10)pair(S.prog)}
   chips.forEach((c,j)=>{const s=B[j+1];c.className=s.owner&&s.owner.ph!=="move"?"busy":"";c.style.setProperty("--p",s.prog)});
   $("k1").textContent=done;$("k2").textContent="≈ "+EST.toFixed(0)+" tấm/giờ";$("k3").textContent=mmss(cyc);$("k4").textContent=stat.minT<1e8?stat.minT.toFixed(1).replace(".",",")+" giây":"–";$("k5").textContent=mmss(clock)}
