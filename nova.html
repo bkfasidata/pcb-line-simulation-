@@ -369,7 +369,7 @@ const rlS=M("#e4e0d8",.3,.8);rlS.userData.sat="s";const addG=add,dynG=dyn;
 const B=[null];
 /* ---------- 16 máy dựng theo ảnh trong slide ----------
    hệ trục riêng của máy: x sang phải, z hướng về phía người xem như trong ảnh, gốc ở tâm bản mạch.
-   Hàng sau (01-08) mặt chính quay ra lối đi, hàng trước (09-16) mặt chính quay về phía khách. */
+   Cả hai hàng quay mặt chính vào lối đi giữa, nơi AMR và robot nạp bản mạch. */
 const cr=M("#dfd0b3",.5),crS=M("#9d8f74",.7),pl=M("#3b3f47",.55),bk=M("#191b1e",.5),ora=M("#e8791c",.5),pvc=M("#d9d2c4",.5),gpi=M("#5d6470",.45),brs=M("#d9a53a",.3,.7),cuS=M("#d98a5c",.34,.6),brn=M("#6b4a22",.5),
   st=M("#e4e0d8",.3,.8),sd=M("#a3a29e",.3,.8),stone=M("#cdbf9f",.95),film=gl("#eef5fa",.24),glass=gl("#dcecf0",.2),water=gl("#cfe6ee",.3),blueL=gl("#189ccf",.6),goldL=gl("#e2b41c",.62),amb=(()=>{const m=new T.MeshBasicMaterial({color:"#f3a436",transparent:true,depthWrite:false,blending:T.MultiplyBlending,toneMapped:false,side:T.FrontSide});m.userData.ns=1;return m})(),brL=(()=>{const m=M("#d2a052",.42,.35,{emissive:"#7a4a14"});m.userData.nc=1;return m})(),bnL=(()=>{const m=M("#5b4022",.6,0,{emissive:"#2c1b0a"});m.userData.nc=1;return m})(),scrB=gl("#a58d55",.72),scrG=gl("#1f7a48",.78),foam=gl("#f4fbff",.55);
 for(const m of[glass,film])m.envMapIntensity=.45;
@@ -379,7 +379,7 @@ let XK=1,ZP=1,ZN=1,mZF=170,mZB=-210;
 const Xm=x=>{const a=Math.abs(x),s=Math.sign(x);return a<=90?x:a<=170?s*(90+(a-90)*XK):s*(90+80*XK+a-170)},Zm=z=>z>44?(z<=mZF?44+(z-44)*ZP:44+(mZF-44)*ZP+z-mZF):z<-44?(z>=mZB?-44+(z+44)*ZN:-44+(mZB+44)*ZN+z-mZB):z;
 const span=(f,c,w)=>{if(w>=40){const a=f(c-w/2),b=f(c+w/2);return[(a+b)/2,b-a]}const e=c+Math.sign(c)*w/2;return[f(e)-Math.sign(c)*w/2,w]},rd=v=>Math.round(v*10)/10;
 const isM=p=>p.userData.mp;
-const setMap=(zb,zf,n)=>{mZF=zf;mZB=zb;if(NV){XK=ZP=ZN=1;return}XK=1.375;const tf=n>8?185:115,tb=n>8?-115:-185;ZP=(tf-44)/(zf-44);ZN=(tb+44)/(zb+44)};
+const setMap=(zb,zf,n)=>{mZF=zf;mZB=zb;if(NV){XK=ZP=ZN=1;return}XK=1.375;const tf=115,tb=-185;ZP=(tf-44)/(zf-44);ZN=(tb+44)/(zb+44)};
 const build=(()=>{const add0=addG,geoK=gk;
 const add=(p,g,m,x=0,y=0,z=0)=>isM(p)?add0(p,g,m,Xm(x),y,Zm(z)):add0(p,g,m,x,y,z);
 const dyn=(p,x=0,y=0,z=0)=>{const m=isM(p),g=dynG(p,m?Xm(x):x,y,m?Zm(z):z);if(m&&!x&&!z)g.userData.mp=1;return g};
@@ -406,9 +406,9 @@ const wing=(p,x,y0,y1,z0,z1,ch=16)=>{ext(p,amb,[[z0,y0],[z1,y0],[z1,y1-ch],[z1-c
 function pump(p,x,y,z,s=1){box(p,pl,120*s,8,52,x,y+4,z);rb(p,pl,40*s,34,34,5,x+36*s,y+27,z);for(let i=0;i<5;i++)box(p,bk,3,36,36,x+(22+i*7)*s,y+27,z);cyl(p,st,15,16,x+8*s,y+25,z,"x",20);cyl(p,sd,8,12,x-3*s,y+25,z,"x",14);cyl(p,st,12,8,x-30*s,y+14,z,"y",18);cyl(p,glass,11,28,x-30*s,y+30,z,"y",18);cyl(p,st,13,10,x-30*s,y+48,z,"y",18)}
 const gantryRail=(p,y,z,w,x=0)=>{rb(p,sd,w,46,18,2,x,y,z);for(const s of[-1,1])box(p,st,w,9,14,x,y+s*19,z+14);box(p,sd,w-20,26,3,x,y,z+9.5);for(let i=0;i<5;i++)bolt(p,x-w/2+24+i*(w-48)/4,y+19,z+22)};
 /* giá treo nhúng bể: tay kẹp vươn ra khay, nhấc bản mạch, dựng đứng, nhúng rồi trả lại */
-function dip(p,S,zt,zk,ydip,ytop){const c=dyn(p,0,0,zt),v=dyn(c),r=dyn(c);let held=0;return{c,v,f:q=>{
+function dip(p,S,zt,zk,ydip,ytop,sg=1){const c=dyn(p,0,0,zt),v=dyn(c),r=dyn(c);let held=0;return{c,v,f:q=>{
   const y=kf(q,[[0,180],[.1,96],[.14,96],[.26,ytop],[.42,ytop],[.52,ydip],[.66,ydip],[.76,ytop],[.88,ytop],[.95,96],[1,180]]),z=kf(q,[[.26,zt],[.4,zk],[.76,zk],[.88,zt]]),a=kf(q,[[.2,0],[.38,1],[.78,1],[.9,0]])*Math.PI/2;
-  c.position.z=z;r.position.y=y-2;r.rotation.x=a;v.position.y=y+Math.sin(a)*42;const b=S.board;if(!b)return;
+  c.position.z=z;r.position.y=y-2;r.rotation.x=a*sg;v.position.y=y+Math.sin(a)*42;const b=S.board;if(!b)return;
   if(q>.12&&q<.95&&!held){p.updateWorldMatrix(true,true);r.attach(b);held=1}if(q>=.95&&held){put(b,S.tray,2);b.rotation.y=S.by;held=0}if(q===0)held=0}}}
 const bM=(c,o)=>{const m=new T.PointsMaterial({color:c,size:4.2,transparent:true,opacity:o,depthWrite:false,toneMapped:false});m.userData.ns=1;return m},bW=bM("#e6faff",.85),bG=bM("#fff0a6",.95);
 function bub(p,m,x0,x1,z0,z1,y0,y1,n,col=0){const g=new T.BufferGeometry(),q0=new Float32Array(n*3);for(let i=0;i<n;i++){q0[i*3]=Xm(col?x0+(x1-x0)*((i%4)+.5)/4+((i*37%16)-8):x0+(i*37%100)/100*(x1-x0));q0[i*3+1]=y0;q0[i*3+2]=Zm(z0+(i*61%100)/100*(z1-z0))}const at=new T.BufferAttribute(q0,3);g.setAttribute("position",at);const o=new T.Points(g,m);o.renderOrder=5;o.frustumCulled=false;o.userData.keep=1;p.add(o);return q=>{for(let i=0;i<n;i++)at.array[i*3+1]=y0+((q*420+i*17)%(y1-y0));at.needsUpdate=true}}
@@ -418,7 +418,7 @@ function cncBody(p,Zb,Zf,router){const y=base(p,Zb,Zf,340,30),f=Zf;
   const win=[[f-112,150],[f-86,146],[f-106,268],[f-116,276],[Zb+58,276],[Zb+50,268],[Zb+50,152],[Zb+56,146]];
   for(const s of[-1,1]){ext(p,cr,prof,30,"x",s*155,0,0,3,router?[]:[win]);if(!router){ext(p,amb,win,4,"x",s*155,0,0,0);}
     bolts(p,[[s*171,y+14,f-20],[s*171,y+14,Zb+20],[s*171,280,Zb+20],[s*171,130,Zb+20]],"x");seam(p,"x",s*170.6,y+70,(f+Zb)/2-20,f-Zb-70,1.2)}
-  rb(p,cr,282,250,16,3,0,y+130,Zb+10);return y}
+  rb(p,cr,300,250,16,3,0,y+130,Zb+12);return y}
 /* máy in khung lưới 06, 08 */
 function printer(p,S,psr){const Zb=-210,Zf=170,y=base(p,Zb,Zf,340,psr?24:30);
   for(const s of[-1,1]){ext(p,cr,psr?[[Zb,y],[Zf-4,y],[Zf-4,112],[Zf-22,126],[-40,150],[-60,250],[-80,268],[Zb,268]]:[[Zb,y],[Zf-4,y],[Zf-4,84],[60,96],[-70,170],[-96,250],[Zb,250]],54,"x",s*143,0,0,4);bolts(p,[[s*171,y+14,Zf-24],[s*171,y+14,Zb+24],[s*171,y+90,Zb+24]],"x");seam(p,"x",s*170.6,y+56,-120,150,1.2);seam(p,"x",s*170.6,y+90,-45,1.2,100)}
@@ -446,28 +446,30 @@ function tunnel(p,S,osp){const Zb=-170,Zf=150,y=base(p,Zb,Zf,340,24),top=osp?232
   rb(p,cr,340,36,316,4,0,y+18,-10);for(const x of[-60,60])seam(p,"z",x,y+18,Zf-1.4,1.2,34);
   /* hai đầu hầm có cửa cho bản mạch đi ngang */
   const arch=(x,w,h)=>ext(p,cr,[[Zb,y],[Zf,y],[Zf,h-34],[Zf-26,h],[Zb,h]],w,"x",x,0,0,3,[[[-58,72],[58,72],[58,132],[-58,132]]]);
-  arch(-142,56,top);arch(osp?145:92,osp?50:26,osp?top+6:top);
-  /* vách sau chừa khe cho khay vào từ lối đi */
-  const x0=-114,x1=osp?120:79,xc=(x0+x1)/2,xw=x1-x0;box(p,cr,xw,top-116,10,xc,116+(top-116)/2,Zb+5);for(const s of[-1,1]){const a=s<0?x0:92,b=s<0?-92:x1;if(b-a>2)box(p,cr,b-a,60,10,(a+b)/2,88,Zb+5)}
+  arch(-142,56,top);arch(osp?145:110,osp?50:22,osp?top+6:top);
+  /* vách sau */
+  const x0=-114,x1=osp?120:99,xc=(x0+x1)/2,xw=x1-x0;box(p,cr,xw,top-y-30,10,xc,(top+y+30)/2,Zb+5);
   /* cửa quan sát phía khách */
-  const wy0=y+38,wy1=top-(osp?46:24),wh=wy1-wy0,wy=(wy0+wy1)/2;for(const q of[[xw,8,xc,wy0+4],[xw,8,xc,wy1-4]])rb(p,st,q[0],q[1],8,2,q[2],q[3],Zf-1);for(const x of[x0+5,x1-5])rb(p,st,10,wh,8,2,x,wy,Zf-1);box(p,glass,xw-14,wh-12,3,xc,wy,Zf+1);for(let i=0;i<4;i++){const x=x0+8+i*(xw-16)/3;bolt(p,x,wy0+4,Zf+3.6);bolt(p,x,wy1-4,Zf+3.6)}for(const k of[.3,.72]){rb(p,st,12,14,8,1,x1+2,wy0+wh*k,Zf+2);rb(p,st,12,14,8,1,x0-2,wy0+wh*k,Zf+2)}
+  const wy0=y+32,wy1=top-(osp?40:22),wh=wy1-wy0,wy=(wy0+wy1)/2,fy=114;rb(p,st,xw,8,8,2,xc,wy1-4,Zf-1);for(const x of[x0+5,x1-5])rb(p,st,10,wh,8,2,x,wy,Zf-1);box(p,glass,xw-14,wy1-fy-8,3,xc,(wy1-8+fy)/2,Zf+1);for(let i=0;i<4;i++){const x=x0+8+i*(xw-16)/3;bolt(p,x,wy1-4,Zf+3.6)}for(const k of[.3,.72]){rb(p,st,8,14,8,1,x1+2,wy0+wh*k,Zf+2);rb(p,st,8,14,8,1,x0-2,wy0+wh*k,Zf+2)}
+  /* tấm chắn trong dưới cửa, nâng lên khi khay ra vào */
+  const fl=dyn(p);box(fl,glass,xw-20,fy-wy0,3,xc,(fy+wy0)/2,Zf-7);box(fl,st,xw-22,5,5,xc,wy0+3,Zf-7);box(fl,st,40,4,6,xc,fy-2,Zf-5);
   if(osp){box(p,goldL,xw-10,46,Zf-Zb-26,xc,y+62,-10);box(p,goldL,xw-10,2,Zf-Zb-26,xc,y+86,-10);
     /* nắp hổ phách vát, khóa đen */
     const L=[[Zf,wy1],[Zf-30,top],[Zb+40,top+8],[Zb+40,top+3],[Zf-32,top-5],[Zf-5,wy1]];ext(p,amb,L,xw,"x",xc,0,0,0);box(p,brn,2,3,Zf-Zb-70,xc,top+7,-10);for(const x of[x0+30,x1-30])for(const z of[Zf-36,Zb+60]){rb(p,bk,18,9,12,2,x,top+7,z);rb(p,bk,8,14,9,2,x,top+10,z+6)}
     box(p,cr,xw,10,44,xc,top+2,Zb+20);rb(p,cr,58,44,70,6,128,top+26,-90);cyl(p,bk,6,4,128,top+50,-90,"y",12);for(const x of[-60,0,60])cyl(p,st,5,50,xc+x,top-26,-70,"y",10)}
-  else{rb(p,cr,340,14,316,5,0,top+4,-10);seam(p,"x",79,top+11.6,-10,300,.8);for(const[x,z]of[[-70,30],[42,-70]]){for(const s of[-26,26]){cyl(p,st,7,8,x+s,top+15,z,"y",14);cyl(p,st,4.6,22,x+s,top+26,z,"y",12)}cyl(p,st,4.6,52,x,top+37,z,"x",12);for(const s of[-26,26])add(p,gk("el5",()=>new T.SphereGeometry(5.6,10,8)),st,x+s,top+37,z)}for(const[x,z]of[[-18,60],[40,40]]){cyl(p,st,13,6,x,top+14,z,"y",20);cyl(p,sd,7,8,x,top+17,z,"y",14)}
+  else{rb(p,cr,340,14,316,5,0,top+4,-10);seam(p,"x",99,top+11.6,-10,300,.8);for(const[x,z]of[[-70,30],[42,-70]]){for(const s of[-26,26]){cyl(p,st,7,8,x+s,top+15,z,"y",14);cyl(p,st,4.6,22,x+s,top+26,z,"y",12)}cyl(p,st,4.6,52,x,top+37,z,"x",12);for(const s of[-26,26])add(p,gk("el5",()=>new T.SphereGeometry(5.6,10,8)),st,x+s,top+37,z)}for(const[x,z]of[[-18,60],[40,40]]){cyl(p,st,13,6,x,top+14,z,"y",20);cyl(p,sd,7,8,x,top+17,z,"y",14)}
     box(p,water,xw-10,20,Zf-Zb-26,xc,y+46,-10);box(p,glass,xw,wh,3,xc,wy,Zb+14);
     /* buồng sấy bên phải với dao gió */
-    rb(p,cr,66,38,316,4,137,top-21,-10);rb(p,cr,66,34,316,4,137,y+52,-10);box(p,sd,60,80,6,137,y+108,Zb+30);rb(p,cr,10,130,316,3,166,y+108,-10);cyl(p,st,11,56,134,top-54,Zf-30,"x",18);for(const x of[118,150])cyl(p,sd,3,16,x,top-44,Zf-26,"y",8);ext(p,st,arc(0,0,34,200,320,10).map(q=>[q[0]+Zf-60,q[1]+top-52]).concat(arc(0,0,31,320,200,10).map(q=>[q[0]+Zf-60,q[1]+top-52])),54,"x",134,0,0,0);
+    rb(p,cr,50,38,316,4,145,top-21,-10);rb(p,cr,50,34,316,4,145,y+52,-10);box(p,sd,46,80,6,145,y+108,Zb+30);rb(p,cr,10,130,316,3,166,y+108,-10);cyl(p,st,11,42,143,top-54,Zf-30,"x",18);for(const x of[131,155])cyl(p,sd,3,16,x,top-44,Zf-26,"y",8);ext(p,st,arc(0,0,34,200,320,10).map(q=>[q[0]+Zf-60,q[1]+top-52]).concat(arc(0,0,31,320,200,10).map(q=>[q[0]+Zf-60,q[1]+top-52])),40,"x",143,0,0,0);
     for(const q of[[xw*.52,0,x0+xw*.26,1]]){box(p,glass,q[0],30,3,q[2],y+17,Zf+1.4);box(p,water,q[0]-6,16,20,q[2],y+10,Zf-12)}}
   /* con lăn và hai đầu băng thò ra ngoài */
   for(let x=-164;x<=164;x+=osp?26:22)cyl(p,st,6,112,x,70,0,"z",12);if(!NV)for(const s of[-1,1]){const X=s*(170+30);for(const z of[-62,62])rb(p,s<0&&z>0?cr:st,64,s<0&&z>0?34:22,8,2,X,s<0&&z>0?62:68,z);for(let i=0;i<3;i++){cyl(p,st,7,118,s*(180+i*20),70,0,"z",14);cyl(p,sd,3,132,s*(180+i*20),70,0,"z",8)}for(const x of[182,216])bolt(p,s*x,66,66.6,"z",3);const b=add(p,gk("stubB",()=>{const g=new T.BoxGeometry(60,3,80);const u=g.attributes.uv;for(let i=8;i<12;i++)u.setX(i,u.getX(i)*.4+(s<0?0:.6));return g}),[edgeG,edgeG,bt[13],edgeG,edgeG,edgeG][2],s*(170+24),79,0);b.userData.keep=1;if(s>0){rb(p,cr,40,46,120,4,X-10,34,0)}}
   /* giàn vòi phun */
   const n=osp?3:4,nz=[],yb=wy1-(osp?14:20);cyl(p,st,6,xw-24,xc,yb,18,"x",14);cyl(p,st,8,8,x0+14,yb,18,"x",14);cyl(p,st,8,8,x1-14,yb,18,"x",14);for(let i=0;i<n;i++){const x=x0+xw*(i+.5+(osp?.15:0))/n;cyl(p,sd,8.5,12,x,yb,18,"x",14);cyl(p,st,5,14,x,yb-11,18,"y",12);cyl(p,st,7,6,x,yb-17,18,"y",12);const j=dyn(p,x,0,18),jh=yb-20-98;for(let k=0;k<5;k++){const c=add(j,gk("jet"+k+osp,()=>{const g=new T.ConeGeometry(3+k*5.2,jh,14,1,true);return g}),jetG,0,yb-20-jh/2,0);keep(c)}j.visible=false;nz.push(j)}
-  pump(p,osp?74:60,0,Zf+27);const px=osp?44:30;pipe(p,st,osp?[[px-6,50,Zf+27],[px-6,84,Zf+27],[px-40,84,Zf+27],[px-40,60,Zf+27],[-104,60,Zf+27],[-104,80,Zf+27],[-104,80,Zf-6]]:[[px,52,Zf+27],[px,66,Zf+27],[px-44,66,Zf+27],[px-44,46,Zf+27],[px-44,46,Zf-4]],5.5);
-  pipe(p,st,osp?[[82,44,Zf+27],[82,92,Zf+27],[128,92,Zf+27],[128,92,Zf-4]]:[[68,44,Zf+27],[68,78,Zf+27],[68,78,Zf-4]],5.5);if(!osp){knurl(p,blue,8,7,px,58,Zf+27);}else for(const x of[-60,20])rb(p,bk,7,16,16,2,x,x<0?60:84,Zf+27);
+  const PX=-138,pz=Zf+27;pump(p,PX,0,pz,.8);pipe(p,st,[[PX-24,48,pz],[PX-24,60,pz],[PX-24,60,Zf-4]],5);pipe(p,st,[[PX+6,42,pz],[PX+6,56,pz],[PX+34,56,pz],[PX+34,46,pz],[PX+34,46,Zf-4]],5);if(!osp)knurl(p,blue,8,7,PX-24,68,pz);
+  pipe(p,st,[[100,46,Zf-4],[100,46,Zf+12],[150,46,Zf+12],[150,58,Zf+12],[150,58,Zf-4]],5);
   const bb=bub(p,osp?bG:bW,x0+14,x1-14,Zb+30,Zf-16,y+40,osp?y+88:y+64,osp?26:18);
-  return{z:ZI,sw:.6,lamp:[-140,top+(osp?0:11),osp?-60:20],f:q=>{if(q>0&&q<1)S.tray.position.x=MX+kf(q,[[0,0],[.25,osp?26:34],[.75,osp?-24:-24],[1,0]]);nz.forEach((j,i)=>{const o=on(q,.05+i*.08,.72+i*.06);j.visible=o;if(o){const s=1+Math.sin(q*220+i)*.06;j.scale.set(s,1,s)}});bb(q)}}}
+  return{z:ZI,sw:.6,sh:q=>{fl.position.y=(1-q)*40},lamp:[-140,top+(osp?0:11),osp?-60:20],f:q=>{if(q>0&&q<1)S.tray.position.x=MX+kf(q,[[0,0],[.25,osp?26:34],[.75,osp?-24:-24],[1,0]]);nz.forEach((j,i)=>{const o=on(q,.05+i*.08,.72+i*.06);j.visible=o;if(o){const s=1+Math.sin(q*220+i)*.06;j.scale.set(s,1,s)}});bb(q)}}}
 const MB=[null,
 /* 01 Nguyên vật liệu */
 (p,S)=>{const Zb=-210,Zf=170,y=base(p,Zb,Zf);
@@ -560,27 +562,27 @@ const MB=[null,
   return{z:ZI,sw:.62,sh:q=>{sh.position.y=56*(1-q)},f:q=>{const w=on(q,.2,.65);l.material=w?L.uv:L.off;bm.visible=dt.visible=w;pt.intensity=w?2.8:0}}},
 (p,S)=>printer(p,S,1),
 /* 09 Mạ vàng cứng */
-(p,S)=>{const Zb=-170,Zf=170,y=base(p,Zb,Zf,340,26),zc=84;
-  rb(p,pl,330,8,330,2,0,62,0);for(const x of[-120,-40,40,120]){rb(p,pl,34,22,60,3,x,y+12,120);rb(p,bk,24,14,40,2,x,y+24,60)}
-  for(const s of[-1,1]){ext(p,cr,[[Zb,y],[Zf,y],[Zf,154],[Zf-14,166],[-20,166],[-40,286],[Zb,286]],22,"x",s*159,0,0,3);bolts(p,[[s*171,y+14,Zf-20],[s*171,150,Zf-20],[s*171,270,Zb+20],[s*171,y+14,Zb+20]],"x");seam(p,"x",s*170.6,166,-90,150,1.2);rb(p,cr,50,44,64,5,s*144,300,-118);bolts(p,[[s*144,306,-85.6]],"z");wing(p,s*158,168,268,-20,Zf-10,26);box(p,amb,26,96,4,s*146,216,Zf-12)}
-  box(p,amb,292,110,4,0,226,-60);for(const x of[-110,-36,36,110])cyl(p,sd,5,220,x,176,-72,"y",12);box(p,sd,292,8,10,0,172,-66);
+(p,S)=>{const Zb=-210,Zf=170,y=base(p,Zb,Zf,340,26),zc=-74,Zt=zc+86;
+  rb(p,pl,330,8,370,2,0,58,-20);for(const x of[-120,-40,40,120]){rb(p,pl,34,22,60,3,x,y+10,Zf-30);rb(p,bk,24,14,40,2,x,y+8,Zf-12)}
+  for(const s of[-1,1]){ext(p,cr,[[Zb,y],[Zf,y],[Zf,112],[Zf-14,124],[40,150],[20,166],[-110,166],[-126,286],[Zb,286]],22,"x",s*159,0,0,3);bolts(p,[[s*171,y+14,Zf-20],[s*171,100,Zf-20],[s*171,270,Zb+20],[s*171,y+14,Zb+20]],"x");seam(p,"x",s*170.6,166,-90,150,1.2);rb(p,cr,50,44,64,5,s*144,300,-176);bolts(p,[[s*144,306,-143.6]],"z");wing(p,s*158,168,268,-100,28,26);box(p,amb,26,96,4,s*146,216,24)}
+  box(p,amb,292,110,4,0,226,-160);for(const x of[-110,-36,36,110])cyl(p,sd,5,220,x,176,-172,"y",12);box(p,sd,292,8,10,0,172,-166);
   /* bốn bể: ba bể ngà, bể giữa trong suốt vàng */
   const tk=(x,w)=>{for(const s of[-1,1]){rb(p,cr,5,80,128,1.5,x+s*(w/2-2.5),110,zc);rb(p,cr,w,80,5,1.5,x,110,zc+s*61.5)}rb(p,cr,w,6,128,1.5,x,72,zc);rb(p,cr,w+4,7,8,1.5,x,150,zc+62);rb(p,cr,w+4,7,8,1.5,x,150,zc-62);for(const s of[-1,1])rb(p,cr,8,7,130,1.5,x+s*w/2,150,zc);box(p,water,w-10,2,116,x,138,zc);box(p,gl("#4a5a62",.5),w-10,1,116,x,134,zc)};tk(-128,28);tk(-101,24);tk(119,46);
   const gw=176;box(p,goldL,gw-8,58,116,4,102,zc);box(p,goldL,gw-8,1.5,116,4,131,zc);for(const s of[-1,1]){box(p,glass,gw,84,3,4,112,zc+s*62);box(p,glass,3,84,124,4+s*gw/2,112,zc)}rb(p,cr,gw,7,128,2,4,70,zc);for(const z of[-62,62])rb(p,st,gw+4,6,7,1.5,4,154,zc+z);
-  for(const x of[-88,98]){cyl(p,st,4,130,x,103,Zf-10,"y",12);cyl(p,sd,7,8,x,164,Zf-10,"y",12);cyl(p,sd,7,8,x,y+6,Zf-10,"y",12)}
+  for(const x of[-88,98]){cyl(p,st,4,130,x,103,Zt-10,"y",12);cyl(p,sd,7,8,x,164,Zt-10,"y",12);cyl(p,sd,7,8,x,y+6,Zt-10,"y",12)}
   /* ống nhựa trắng và cốc lọc */
-  pipe(p,pvc,[[-128,68,Zf-12],[-128,52,Zf-12],[-104,52,Zf-12],[-104,42,Zf-12]],5);pipe(p,pvc,[[-60,80,Zf+2],[-60,56,Zf+2],[-20,56,Zf+2],[-20,42,Zf+2]],5);pipe(p,pvc,[[60,48,Zf+2],[118,48,Zf+2],[118,74,Zf+2],[118,74,Zf-14]],5);for(const q of[[-60,80],[118,74],[-128,68]])cyl(p,pvc,8.5,6,q[0],q[1],Zf+2,"z",14);cyl(p,pvc,13,44,-146,y+26,Zf-20,"y",18);cyl(p,pvc,15,5,-146,y+49,Zf-20,"y",18);cyl(p,gpi,6,16,-146,y+60,Zf-20,"y",12);pipe(p,pvc,[[-146,y+66,Zf-20],[-146,164,Zf-20],[-128,164,Zf-20],[-128,164,Zf-50]],5);
+  pipe(p,pvc,[[-128,68,Zt-12],[-128,52,Zt-12],[-104,52,Zt-12],[-104,42,Zt-12]],5);pipe(p,pvc,[[-104,80,Zt+2],[-104,72,Zt+2],[-104,72,Zt+30],[-104,64,Zt+30]],5);pipe(p,pvc,[[118,66,Zt+30],[118,84,Zt+30],[118,84,Zt-14]],5);for(const q of[[118,84],[-128,80]])cyl(p,pvc,8.5,6,q[0],q[1],Zt+2,"z",14);cyl(p,pvc,13,44,-146,y+26,Zt-20,"y",18);cyl(p,pvc,15,5,-146,y+49,Zt-20,"y",18);cyl(p,gpi,6,16,-146,y+60,Zt-20,"y",12);pipe(p,pvc,[[-146,y+66,Zt-20],[-146,164,Zt-20],[-128,164,Zt-20],[-128,164,Zt-50]],5);
   /* trục ngang và trục nâng */
-  rb(p,st,250,14,18,2,0,306,-118);rb(p,sd,250,10,22,1.5,0,294,-118);box(p,bk,250,5,8,0,316,-118);
-  const d=dip(p,S,-66,Zm(zc),152,226),k=d.c;for(const x of[-34,34])cyl(k,st,5,190,x,298,-70,"z",12);rb(k,st,84,34,24,2,0,298,4);bolts(k,[[-34,298,17],[34,298,17]],"z",3.4);rb(k,st,34,76,26,2,0,304,14);cyl(k,sd,6,70,0,306,30,"y",14);for(let i=0;i<12;i++)cyl(k,st,7.4,2.4,0,274+i*6,30,"y",12);rb(k,bk,20,26,20,2,0,350,16);for(const x of[-15,15])rb(k,sd,6,80,10,1,x,304,30);chainP(k,[[-26,276],[-28,310],[-24,344]],6,12);
+  rb(p,st,250,14,18,2,0,306,-176);rb(p,sd,250,10,22,1.5,0,294,-176);box(p,bk,250,5,8,0,316,-176);
+  const d=dip(p,S,62,Zm(zc),152,226,-1),k=d.c;for(const x of[-34,34])cyl(k,st,5,190,x,298,-70,"z",12);rb(k,st,84,34,24,2,0,298,4);bolts(k,[[-34,298,17],[34,298,17]],"z",3.4);rb(k,st,34,76,26,2,0,304,14);cyl(k,sd,6,70,0,306,30,"y",14);for(let i=0;i<12;i++)cyl(k,st,7.4,2.4,0,274+i*6,30,"y",12);rb(k,bk,20,26,20,2,0,350,16);for(const x of[-15,15])rb(k,sd,6,80,10,1,x,304,30);chainP(k,[[-26,276],[-28,310],[-24,344]],6,12);
   cyl(d.v,st,5,70,0,72,0,"y",12);rb(d.v,st,146,14,22,2,0,42,0);bolts(d.v,[[-60,50,0],[60,50,0]],"y",5);for(const x of[-62,62]){rb(d.v,pvc,14,40,16,2.5,x,18,0);rb(d.v,pvc,18,8,20,2,x,0,0)}
-  const bb=bub(p,bG,-74,82,zc-50,zc+54,76,130,40);const l=keep(cyl(p,L.off,5,6,150,140,Zf+1,"z",14));
-  return{z:ZI-66,sw:.64,f:q=>{d.f(q);bb(q);l.material=on(q,.66,.92)?L.y1:L.off}}},
+  const bb=bub(p,bG,-74,82,zc-50,zc+54,76,130,40);const l=keep(cyl(p,L.off,5,6,159,88,Zf+1,"z",14));
+  return{z:ZI+62,sw:.64,f:q=>{d.f(q);bb(q);l.material=on(q,.66,.92)?L.y1:L.off}}},
 /* 10 Phay Router */
-(p,S)=>{const Zb=-170,Zf=190,y=cncBody2(p,Zb,Zf);
-  gantryRail(p,222,-84,280);for(const s of[-1,1]){rb(p,bk,22,120,44,2,s*128,120,-100);box(p,amb,28,124,4,s*124,206,60);box(p,amb,4,124,96,s*138,206,12)}rb(p,cr,284,18,20,3,0,286,-120);
+(p,S)=>{const Zb=-210,Zf=170,y=cncBody2(p,Zb,Zf);
+  gantryRail(p,222,-84,280);for(const s of[-1,1]){rb(p,bk,22,120,44,2,s*128,120,-100);box(p,amb,28,124,4,s*124,206,50);box(p,amb,4,124,96,s*138,206,2)}rb(p,cr,284,18,20,3,0,286,-150);
   /* bàn gá có rãnh và kẹp đen */
-  rb(p,cr,232,26,24,3,0,y+16,Zf-34);rb(p,sd,226,8,212,1.5,0,62,40);rb(p,st,216,6,10,1,0,72,118);for(const x of[-112,112]){rb(p,st,24,14,226,2,x,70,36);for(const z of[-60,116]){rb(p,st,16,12,16,1.5,x,82,z);knurl(p,bk,8,14,x,96,z);cyl(p,bk,4,12,x,86,z,"y",10)}bolt(p,x,78,146,"y",3.4);rb(p,sd,20,18,12,1.5,x,60,Zf-26)}
+  rb(p,cr,232,20,24,3,0,y+11,Zf-24);rb(p,sd,226,8,212,1.5,0,60,20);for(const x of[-112,112]){rb(p,st,24,14,216,2,x,70,20);for(const z of[-70,106]){rb(p,st,16,12,16,1.5,x,82,z);knurl(p,bk,8,14,x,96,z);cyl(p,bk,4,12,x,86,z,"y",10)}bolt(p,x,78,20,"y",3.4);rb(p,sd,20,18,12,1.5,x,60,Zf-26)}
   let r=11;for(let i=0;i<70;i++){r=r*16807%2147483647;const a=r%628/100;r=r*16807%2147483647;const R=95+r%26;const xx=Math.cos(a)*R,zz=30+Math.sin(a)*R*.8;if(Math.abs(xx)<86&&zz<0)continue;box(p,wht,2.4,1.2,2,xx,78,zz)}
   const h=dyn(p,0,0,0);cyl(h,st,27,84,0,226,-22,"y",36);cyl(h,sd,28,5,0,188,-22,"y",36);cyl(h,st,28,46,0,164,-22,"y",36);cyl(h,sd,17,18,0,136,-22,"y",28);cyl(h,bk,13,10,0,124,-22,"y",20);rb(h,st,62,20,58,2,0,266,-24);cyl(h,bk,23,46,0,300,-22,"y",24);for(let i=0;i<14;i++){const a=i*Math.PI/7;const b=box(h,bk,3,44,4,Math.cos(a)*24,300,-22+Math.sin(a)*24);b.rotation.y=-a}rb(h,sd,14,120,30,2,-36,220,-48);rb(h,bk,16,90,22,2,40,238,-50);bolts(h,[[0,206,5.6],[0,250,5.6]],"z",2.6);rb(h,sd,50,40,30,2,0,222,-58);
   /* chụp hút bụi trong suốt có chổi đen */
@@ -594,25 +596,25 @@ const MB=[null,
   /* hộp máy bên phải */
   ext(p,cr,[[66,y],[170,y],[170,262],[150,290],[104,290],[66,240]],176,"z",0,0,-80,5);seam(p,"x",170.6,176,-80,170,1.2);vent(p,"x",170.8,96,-60,9,58);bolts(p,[[171,246,-10],[171,246,-150],[171,84,-10],[171,84,-150]],"x");rb(p,st,34,4,24,1.5,130,291,-60);rb(p,cr,60,60,90,5,20,y+54,-118);rb(p,sd,4,12,26,1,170.6,76,120);
   /* con lăn đỡ và gối thép */
-  for(const[x,w]of[[-118,56],[-58,56],[14,80]]){cyl(p,st,14,w,x,62,104,"x",28);cyl(p,sd,8,w+8,x,62,104,"x",14)}cyl(p,st,17,96,116,66,88,"x",28);for(const[x,z]of[[-156,104],[62,112],[166,96]]){rb(p,st,18,40,34,2,x,62,z);bolts(p,[[x,72,z+17.6],[x,52,z+17.6]],"z",2.8)}rb(p,st,24,16,230,2,-150,72,-10);rb(p,sd,20,12,200,2,90,66,-20);cyl(p,st,6,270,-26,96,-62,"x",14);cyl(p,sd,4,250,-26,82,-74,"x",10);
+  for(const[x,w]of[[-118,56],[-58,56],[14,80]]){cyl(p,st,14,w,x,62,104,"x",28);cyl(p,sd,8,w+8,x,62,104,"x",14)}cyl(p,st,17,96,116,66,88,"x",28);for(const[x,z]of[[-156,104],[62,112],[166,96]]){rb(p,st,18,40,34,2,x,62,z);bolts(p,[[x,72,z+17.6],[x,52,z+17.6]],"z",2.8)}rb(p,st,24,16,230,2,-150,72,-10);rb(p,sd,20,12,200,2,90,66,-20);cyl(p,st,6,270,-26,96,-104,"x",14);cyl(p,sd,4,250,-26,82,-116,"x",10);
   rb(p,st,26,56,30,2,-156,104,-50);cyl(p,bk,12,10,-138,104,-50,"x",16);bolts(p,[[-156,118,-34.4],[-156,92,-34.4]],"z");rb(p,st,44,22,36,2,-100,102,-62);knurl(p,bk,15,14,-100,136,-62);cyl(p,sd,7,14,-100,120,-62,"y",14);
-  rb(p,cr,70,60,56,5,-62,y+54,-124);rb(p,st,38,80,38,2,-62,164,-112);rb(p,sd,44,28,44,2,-62,216,-112);cyl(p,sd,9,24,-62,240,-112,"y",16);knurl(p,st,23,22,-62,262,-112);bolts(p,[[-62,186,-92.4],[-62,146,-92.4]],"z");tube(p,bk,[[-86,216,-104],[-98,196,-100],[-98,160,-100],[-86,138,-102]],4);
+  rb(p,cr,70,60,56,5,-84,y+54,-140);rb(p,st,38,80,38,2,-84,164,-134);rb(p,sd,44,28,44,2,-84,216,-134);cyl(p,sd,9,24,-84,240,-134,"y",16);knurl(p,st,23,22,-84,262,-134);bolts(p,[[-84,186,-114.4],[-84,146,-114.4]],"z");tube(p,bk,[[-108,216,-126],[-120,196,-122],[-120,160,-122],[-108,138,-124]],4);
   /* đầu mài nghiêng */
-  const e=dyn(p,20,157,54);e.rotation.x=.3;e.rotation.y=.28;const w=dyn(e);cyl(w,stone,60,20,0,0,0,"z",44);cyl(w,sd,26,23,0,0,0,"z",28);cyl(w,st,14,48,0,0,8,"z",24);cyl(w,sd,9,52,0,0,8,"z",16);for(let i=0;i<4;i++)cyl(w,bk,2,2,Math.cos(i*1.57)*19,Math.sin(i*1.57)*19,12,"z",8);
+  const e=dyn(p,14,158,-50);e.rotation.x=-.22;e.rotation.y=.2;const w=dyn(e);cyl(w,stone,60,20,0,0,0,"z",44);cyl(w,sd,26,23,0,0,0,"z",28);cyl(w,st,14,48,0,0,8,"z",24);cyl(w,sd,9,52,0,0,8,"z",16);for(let i=0;i<4;i++)cyl(w,bk,2,2,Math.cos(i*1.57)*19,Math.sin(i*1.57)*19,12,"z",8);
   const m=dyn(e,0,0,0);m.rotation.z=-.62;rb(m,cr,72,120,66,6,0,78,-46);rb(m,st,34,56,66,2,34,48,-26);bolts(m,[[34,64,8],[34,34,8],[-24,100,-8],[24,100,-8]],"z");rb(m,bk,40,30,40,4,0,0,-46);const gd=dyn(e);gd.rotation.z=.55;box(gd,amb,84,46,3,0,52,20);box(gd,amb,84,46,3,0,52,-16);box(gd,amb,84,3,38,0,75,2);for(const x of[-41,41])box(gd,amb,3,46,38,x,52,2);for(const x of[-32,32])for(const q of[36,66]){cyl(gd,st,4.4,5,x,q,22,"z",12)}
   const sp=[];for(let i=0;i<10;i++)sp.push(keep(add(p,gk("spk",()=>new T.BoxGeometry(7,1,1)),L.y1,0,0,0)));
-  return{z:ZI,sw:.75,f:q=>{S.tray.position.x=q>0&&q<1?MX+kf(q,[[0,0],[.15,42],[.75,-30],[1,0]]):MX;w.rotation.z=-q*90;sp.forEach((o,i)=>{o.visible=on(q,.16,.74);const t=(q*60+i*.1)%1;o.position.set(22-t*46,100+t*18-t*t*24,44+(i%5-2)*4);o.rotation.z=-.4+t})}}},
+  return{z:ZI,sw:.75,f:q=>{S.tray.position.x=q>0&&q<1?MX+kf(q,[[0,0],[.15,42],[.75,-30],[1,0]]):MX;w.rotation.z=-q*90;sp.forEach((o,i)=>{o.visible=on(q,.16,.74);const t=(q*60+i*.1)%1;o.position.set(22-t*46,100+t*18-t*t*24,-42+(i%5-2)*4);o.rotation.z=-.4+t})}}},
 /* 12 Kiểm tra điện BB */
 (p,S)=>{const Zb=-170,Zf=170,y=base(p,Zb,Zf,340,26);
-  rb(p,cr,212,40,60,4,0,y+20,Zf-32);for(const s of[-1,1])rb(p,cr,66,46,336,5,s*137,y+23,0);rb(p,bk,206,20,220,2,0,y+10,30);
+  rb(p,cr,212,24,60,4,0,y+12,Zf-32);for(const s of[-1,1])rb(p,cr,66,46,336,5,s*137,y+23,0);rb(p,bk,206,16,220,2,0,y+8,20);
   /* thân sau và cầu trên */
   ext(p,cr,[[Zb,y],[-96,y],[-96,250],[-40,262],[-40,300],[-60,316],[-130,316],[Zb,284]],58,"x",141,0,0,4);ext(p,cr,[[Zb,y],[-96,y],[-96,250],[-40,262],[-40,300],[-60,316],[Zb,316]],44,"x",-148,0,0,4);rb(p,cr,250,30,60,4,0,300,-68);rb(p,glass,246,6,70,2,0,318,-68);seam(p,"x",170.6,180,-134,68,1.2);bolts(p,[[171,240,-110],[171,240,-156],[171,120,-110],[171,120,-156],[171,y+16,Zf-22]],"x");bolts(p,[[-148,282,-38],[141,282,-38]],"z");rb(p,cr,240,100,16,3,0,210,Zb+10);
   for(const x of[-116,116]){cyl(p,st,13,200,x,184,-68,"y",28);cyl(p,sd,17,12,x,92,-68,"y",24);cyl(p,st,17,12,x,276,-68,"y",24)}
   /* chụp mica */
-  const hd=[[-120,90],[-120,200],[-96,222],[126,222],[152,198],[152,90]];for(const s of[-1,1])ext(p,glass,hd.map(q=>[q[0],q[1]]),4,"x",s*152,0,0,0);box(p,glass,304,108,4,0,144,152);{const b=box(p,glass,304,4,35,0,210,139);b.rotation.x=.75}for(const[x,yy]of[[-140,214],[0,214],[140,214]]){cyl(p,st,7,5,x,yy-6,146,"z",16);cyl(p,bk,3,7,x,yy-6,146,"z",6)}for(const x of[-140,140]){cyl(p,st,7,5,x,98,155,"z",16);cyl(p,bk,3,7,x,98,155,"z",6)}for(const s of[-1,1])box(p,foam,2.4,108,2.4,s*152,144,153);box(p,foam,304,2.4,2.4,0,198,153);
+  const hd=[[-120,90],[-120,200],[-96,222],[126,222],[152,198],[152,90]];for(const s of[-1,1])ext(p,glass,hd.map(q=>[q[0],q[1]]),4,"x",s*152,0,0,0);box(p,glass,304,84,4,0,156,152);for(const s of[-1,1])box(p,glass,58,24,4,s*123,102,152);{const b=box(p,glass,304,4,35,0,210,139);b.rotation.x=.75}for(const[x,yy]of[[-140,214],[0,214],[140,214]]){cyl(p,st,7,5,x,yy-6,146,"z",16);cyl(p,bk,3,7,x,yy-6,146,"z",6)}for(const x of[-140,140]){cyl(p,st,7,5,x,98,155,"z",16);cyl(p,bk,3,7,x,98,155,"z",6)}for(const s of[-1,1])box(p,foam,2.4,108,2.4,s*152,144,153);box(p,foam,304,2.4,2.4,0,198,153);
   /* bàn kim dưới */
-  rb(p,st,206,18,14,2,0,66,112);bolts(p,[[-90,66,119.6],[0,66,119.6],[90,66,119.6]],"z",4);rb(p,st,204,10,170,2,0,58,20);const lo=dyn(p);const pinG=gk("pins",()=>{const a=[];for(let i=0;i<22;i++)for(let j=0;j<11;j++){const g=new T.CylinderGeometry(.55,1.05,22,5);g.translate(-70+i*6.67,0,-35+j*7);a.push(g)}return T.BufferGeometryUtils.mergeBufferGeometries(a)});add(lo,pinG,brs,0,72,0);
-  for(const x of[-104,104])for(const z of[-24,66]){cyl(p,bk,9,20,x,82,z,"y",16);cyl(p,st,6,34,x,92,z,"y",14);cyl(p,sd,8,6,x,110,z,"y",14)}for(const x of[-88,88]){cyl(p,st,7,30,x,88,96,"y",16);cyl(p,st,4,10,x,108,96,"y",12)}
+  rb(p,st,206,14,14,2,0,59,112);bolts(p,[[-90,59,119.6],[0,59,119.6],[90,59,119.6]],"z",3.6);rb(p,st,204,10,170,2,0,58,20);const lo=dyn(p);const pinG=gk("pins",()=>{const a=[];for(let i=0;i<22;i++)for(let j=0;j<11;j++){const g=new T.CylinderGeometry(.55,1.05,22,5);g.translate(-70+i*6.67,0,-35+j*7);a.push(g)}return T.BufferGeometryUtils.mergeBufferGeometries(a)});add(lo,pinG,brs,0,72,0);
+  for(const x of[-104,104])for(const z of[-24,66]){cyl(p,bk,9,20,x,82,z,"y",16);cyl(p,st,6,34,x,92,z,"y",14);cyl(p,sd,8,6,x,110,z,"y",14)}for(const x of[-96,96]){cyl(p,st,7,30,x,88,96,"y",16);cyl(p,st,4,10,x,108,96,"y",12)}
   /* bàn kim trên có lò xo */
   const u=dyn(p,0,0,0);rb(u,st,206,20,150,2,0,18,-4);rb(u,sd,170,14,110,2,0,34,-14);const up=add(u,pinG,brs,0,-2,0);up.rotation.x=Math.PI;bolts(u,[[-84,18,71.6],[84,18,71.6],[0,18,71.6]],"z",3);for(const x of[-64,64]){cyl(u,st,14,20,x,50,-68+20,"y",22);cyl(u,sd,5,100,x,98,-48,"y",12)}for(const x of[-116,116])cyl(u,st,19,20,x,34,-68,"y",24);cyl(u,sd,8,8,0,46,0,"y",6);
   const sg=[-64,64].map(x=>{const s=dyn(p,x,0,-48);spring(s,sd,0,0,0,10,60,6,2.4);return s});for(const x of[-64,64]){cyl(p,st,10,8,x,336,-48,"y",6);cyl(p,sd,13,3,x,331,-48,"y",20)}
@@ -651,8 +653,8 @@ const MB=[null,
   return{z:ZI,sw:.5,lamp:[-140,y+193,-116],f:q=>{const yy=kf(q,[[0,176],[.3,99],[.5,99],[.66,176]]);u.position.y=yy;const t=yy+47,h=Math.max(8,246-t);sg.forEach(s=>{s.position.y=t+h/2;s.scale.y=h/50});hb.material=on(q,.24,.52)?L.heat:gk("hbM",()=>M("#a3362c",.45));fm.visible=on(q,.06,.5);fm.position.z=kf(q,[[.06,-90],[.22,18]])}}}
 ];
 function cncBody2(p,Zb,Zf){return cncBody(p,Zb,Zf,1)}
-const ZR={3:[-150,150],9:[-170,170],10:[-170,190],11:[-170,170],12:[-170,170],13:[-170,150],14:[-170,150],15:[-170,150],16:[-170,170]};
-return n=>(g,S)=>{const p=new T.Group();p.position.set(MX,0,ZI);p.userData.mp=1;if(n>8)p.rotation.y=Math.PI;g.add(p);setMap(...(ZR[n]||[-210,170]),n);const m=MB[n](p,S);S.pf=p;m.z=n>8?2*ZI-m.z:m.z;if(m.lamp){const l=m.lamp,x=Xm(l[0]),z=Zm(l[2]);m.lamp=n>8?[MX-x,l[1],ZI-z]:[MX+x,l[1],ZI+z]}return m}})();
+const ZR={3:[-150,150],11:[-170,170],12:[-170,170],13:[-170,150],14:[-170,150],15:[-170,150],16:[-170,170]};
+return n=>(g,S)=>{const p=new T.Group();p.position.set(MX,0,ZI);p.userData.mp=1;g.add(p);setMap(...(ZR[n]||[-210,170]),n);const m=MB[n](p,S);S.pf=p;if(m.lamp){const l=m.lamp,x=Xm(l[0]),z=Zm(l[2]);m.lamp=[MX+x,l[1],ZI+z]}return m}})();
 const line=new T.Group();bench.add(line);
 const hits=[];
 for(let n=1;n<=N;n++){const front=n>8,Xc=front?PIT*3.5-PIT*(n-9):-PIT*3.5+PIT*(n-1),X=NV?Xc+(front?MX:-MX):(front?2100-600*(n-9):-2100+600*(n-1));const g=new T.Group();g.position.x=X;if(NV)g.position.z=front?ROWZ:-ROWZ;if(front)g.rotation.y=Math.PI;line.add(g);
@@ -917,7 +919,7 @@ function view(k,n){n=n||sel;camMode=k;const asp=cam.aspect,f=Math.max(1,1.48/asp
   if(k==="all")goal=NV?[V3(-2100*f,2700+900*f,2400+2600*f),V3(250,750,0)]:[V3(-1750*f,1150+2150*f,-100+5900*f),V3(0,1180,-200)];
   if(k==="eye")goal=NV?[V3(-3300,1650,0),V3(0,1000,0)]:[V3(0,1620,3500),V3(0,1250,-300)];
   if(k==="top")goal=NV?[V3(0,900+5600*f,1),V3(0,900,0)]:[V3(0,750+5250*f,1),V3(0,750,0)];
-  if(k==="st"){const S=B[n],Y={1:-20,2:28,3:-24,4:26,5:-24,6:26,7:-24,8:28,9:28,10:24,11:30,12:24,13:-28,14:-30,15:-28,16:-30}[n]*Math.PI/180,g=Math.max(1,1.3/asp)*(NV?1.35:1)*(MOB&&n<9?1.2:1),d=900*g,e=n<9?.42:.32,l=(x,y,z)=>S.pf.localToWorld(V3(x,y,z));S.pf.updateWorldMatrix(true,false);goal=[l(Math.sin(Y)*Math.cos(e)*d,170+Math.sin(e)*d,Math.cos(Y)*Math.cos(e)*d),l(0,170,0)];shFocus(l(0,150,0))}else shFocus(null)
+  if(k==="st"){const S=B[n],Y={1:-20,2:28,3:-24,4:26,5:-24,6:26,7:-24,8:28,9:-24,10:24,11:-22,12:24,13:-26,14:28,15:-26,16:26}[n]*Math.PI/180,g=Math.max(1,1.3/asp)*(NV?1.35:1)*(MOB?1.2:1),d=900*g,e=.42,l=(x,y,z)=>S.pf.localToWorld(V3(x,y,z));S.pf.updateWorldMatrix(true,false);goal=[l(Math.sin(Y)*Math.cos(e)*d,170+Math.sin(e)*d,Math.cos(Y)*Math.cos(e)*d),l(0,170,0)];shFocus(l(0,150,0))}else shFocus(null)
   if(k==="amr")goal=null;
   document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===k))}
 function select(n,go){sel=n;sheet();if(go){view("st",n);const c=chips[n-1],s=$("strip");s.scrollTo({left:c.offsetLeft-s.clientWidth/2+50,behavior:"smooth"})}}
